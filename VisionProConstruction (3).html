@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vision Pro Construction</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0A1628',
+            'navy-light': '#132240',
+            gold: '#C9A84C',
+            'gold-dark': '#B8953E',
+            'gold-light': '#E8D5A3',
+            cream: '#F4F1EC',
+            ink: '#1A1A2E',
+          },
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            body: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --navy: #0A1628;
+      --gold: #C9A84C;
+      --gold-dark: #B8953E;
+      --gold-light: #E8D5A3;
+      --cream: #F4F1EC;
+      --ink: #1A1A2E;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; color: var(--ink); background: var(--cream); }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Playfair Display', serif; }
+
+    .page-section {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .page-section.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .nav-link { position: relative; padding-bottom: 4px; }
+    .nav-link::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--gold); transition: width 0.3s ease; }
+    .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+    .card-lift { transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease; }
+    .card-lift:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(10,22,40,0.12); border-color: var(--gold) !important; }
+
+    .btn-gold { background: var(--gold); color: var(--navy); font-weight: 600; transition: background 0.3s ease, transform 0.15s ease; }
+    .btn-gold:hover { background: var(--gold-dark); transform: translateY(-1px); }
+    .btn-outline { border: 2px solid #fff; color: #fff; font-weight: 600; transition: background 0.3s ease, color 0.3s ease; }
+    .btn-outline:hover { background: #fff; color: var(--navy); }
+
+    .geo-grid { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .geo-grid .line-h, .geo-grid .line-v { position: absolute; background: rgba(201,168,76,0.06); }
+    .geo-grid .line-h { width: 100%; height: 1px; }
+    .geo-grid .line-v { height: 100%; width: 1px; }
+    .geo-grid .diamond { position: absolute; border: 1.5px solid rgba(201,168,76,0.12); transform: rotate(45deg); }
+    .geo-grid .triangle { position: absolute; width: 0; height: 0; border-left: 40px solid transparent; border-right: 40px solid transparent; border-bottom: 70px solid rgba(201,168,76,0.06); }
+
+    @keyframes chevronBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+    .chevron-anim { animation: chevronBounce 2s ease-in-out infinite; }
+
+    .stat-number { font-variant-numeric: tabular-nums; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(10,22,40,0.7); backdrop-filter: blur(6px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-backdrop.show { display: flex; }
+    .modal-content { background: #fff; border-radius: 12px; max-width: 700px; width: 100%; max-height: 85vh; overflow-y: auto; position: relative; }
+
+    .quote-mark { font-family: 'Playfair Display', serif; font-size: 4rem; line-height: 1; color: var(--gold); opacity: 0.3; }
+
+    .filter-btn { transition: background 0.3s, color 0.3s; }
+    .filter-btn.active { background: var(--gold) !important; color: var(--navy) !important; }
+
+    .project-card { transition: opacity 0.4s ease, transform 0.4s ease; }
+    .project-card.hidden-filter { display: none; }
+
+    .mobile-menu { transform: translateX(100%); transition: transform 0.35s ease; }
+    .mobile-menu.open { transform: translateX(0); }
+
+    input.error, textarea.error, select.error { border-color: #e53e3e !important; }
+    .error-msg { color: #e53e3e; font-size: 0.75rem; margin-top: 2px; display: none; }
+    .error-msg.show { display: block; }
+
+    .logo-mono { width: 44px; height: 44px; background: var(--gold); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-weight: 900; color: var(--navy); font-size: 1.1rem; letter-spacing: 1px; border-radius: 4px; flex-shrink: 0; }
+
+    @media (max-width: 767px) {
+      .quote-mark { font-size: 3rem; }
+    }
+
+    .testimonial-slide { display: none; opacity: 0; transition: opacity 0.5s ease; }
+    .testimonial-slide.active-slide { display: block; opacity: 1; }
+
+    .hero-full {
+      min-height: calc(100vh - 72px);
+      display: flex;
+      flex-direction: column;
+    }
+    @media (min-width: 768px) {
+      .hero-full { min-height: calc(100vh - 80px); }
+    }
+
+    .section-pad { padding-top: 4rem; padding-bottom: 4rem; }
+    @media (min-width: 768px) { .section-pad { padding-top: 6rem; padding-bottom: 6rem; } }
+    @media (min-width: 1024px) { .section-pad { padding-top: 7rem; padding-bottom: 7rem; } }
+
+    #site-header-h1k2 { height: 72px; }
+    @media (min-width: 768px) { #site-header-h1k2 { height: 80px; } }
+
+    /* ===== CSS-Only Hero Backgrounds ===== */
+    .hero-home-bg {
+      position: relative;
+      background: linear-gradient(135deg, #0A1628 0%, #132240 40%, #1a3560 70%, #0A1628 100%);
+      overflow: hidden;
+    }
+    .hero-home-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(201,168,76,0.04) 80px, rgba(201,168,76,0.04) 81px),
+        repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(201,168,76,0.03) 80px, rgba(201,168,76,0.03) 81px);
+      z-index: 1;
+    }
+    .hero-home-bg::after {
+      content: '';
+      position: absolute;
+      bottom: -60px;
+      right: -40px;
+      width: 500px;
+      height: 500px;
+      border: 2px solid rgba(201,168,76,0.08);
+      transform: rotate(45deg);
+      z-index: 1;
+    }
+    .hero-home-accent1 {
+      position: absolute;
+      top: 10%;
+      right: 5%;
+      width: 300px;
+      height: 400px;
+      background: linear-gradient(180deg, rgba(201,168,76,0.06) 0%, transparent 100%);
+      clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+      z-index: 1;
+    }
+    .hero-home-accent2 {
+      position: absolute;
+      bottom: 20%;
+      left: 60%;
+      width: 200px;
+      height: 200px;
+      border: 1.5px solid rgba(201,168,76,0.1);
+      transform: rotate(45deg);
+      z-index: 1;
+    }
+    .hero-home-accent3 {
+      position: absolute;
+      top: 30%;
+      right: 15%;
+      width: 3px;
+      height: 180px;
+      background: linear-gradient(180deg, rgba(201,168,76,0.15), transparent);
+      z-index: 1;
+    }
+    .hero-home-accent4 {
+      position: absolute;
+      top: 25%;
+      right: 20%;
+      width: 3px;
+      height: 120px;
+      background: linear-gradient(180deg, rgba(201,168,76,0.1), transparent);
+      z-index: 1;
+    }
+    .hero-home-accent5 {
+      position: absolute;
+      top: 15%;
+      left: 10%;
+      width: 120px;
+      height: 120px;
+      border: 1px solid rgba(255,255,255,0.03);
+      transform: rotate(45deg);
+      z-index: 1;
+    }
+    .hero-home-accent6 {
+      position: absolute;
+      top: 0;
+      right: 25%;
+      width: 2px;
+      height: 100%;
+      background: repeating-linear-gradient(180deg, transparent, transparent 30px, rgba(201,168,76,0.05) 30px, rgba(201,168,76,0.05) 32px);
+      z-index: 1;
+    }
+
+    .hero-services-bg {
+      position: relative;
+      background: linear-gradient(135deg, #0A1628 0%, #1a2d50 50%, #132240 100%);
+      overflow: hidden;
+    }
+    .hero-services-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(45deg, transparent, transparent 60px, rgba(201,168,76,0.03) 60px, rgba(201,168,76,0.03) 61px);
+      z-index: 1;
+    }
+    .hero-services-bg::after {
+      content: '';
+      position: absolute;
+      top: -80px;
+      left: -80px;
+      width: 400px;
+      height: 400px;
+      border: 2px solid rgba(201,168,76,0.06);
+      border-radius: 50%;
+      z-index: 1;
+    }
+
+    .hero-projects-bg {
+      position: relative;
+      background: linear-gradient(160deg, #0A1628 0%, #162a48 40%, #1e3a5f 70%, #0d1e38 100%);
+      overflow: hidden;
+    }
+    .hero-projects-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(201,168,76,0.03) 50px, rgba(201,168,76,0.03) 51px),
+        repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(201,168,76,0.02) 50px, rgba(201,168,76,0.02) 51px);
+      z-index: 1;
+    }
+
+    .hero-about-bg {
+      position: relative;
+      background: linear-gradient(135deg, #0A1628 0%, #1a3050 50%, #0d2040 100%);
+      overflow: hidden;
+    }
+    .hero-about-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(-45deg, transparent, transparent 70px, rgba(201,168,76,0.03) 70px, rgba(201,168,76,0.03) 71px);
+      z-index: 1;
+    }
+
+    .hero-contact-bg {
+      position: relative;
+      background: linear-gradient(135deg, #0A1628 0%, #162a48 60%, #1a3560 100%);
+      overflow: hidden;
+    }
+    .hero-contact-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(30deg, transparent, transparent 50px, rgba(201,168,76,0.025) 50px, rgba(201,168,76,0.025) 51px);
+      z-index: 1;
+    }
+
+    /* ===== CSS-Only Project Thumbnails ===== */
+    .css-thumb {
+      position: relative;
+      height: 240px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .css-thumb .thumb-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: #fff;
+      text-align: center;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+      position: relative;
+      z-index: 5;
+      padding: 0 1.5rem;
+      line-height: 1.3;
+    }
+    .css-thumb .thumb-loc {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.6);
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      z-index: 5;
+    }
+    .css-thumb .thumb-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 10;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-family: 'Inter', sans-serif;
+    }
+    .css-thumb .thumb-gold-line {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      z-index: 5;
+    }
+
+    /* Project 0: Cascade Corporate Tower */
+    .thumb-cascade {
+      background: linear-gradient(135deg, #0A1628 0%, #1a4080 50%, #0d2a5f 100%);
+    }
+    .thumb-cascade::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(201,168,76,0.06) 30px, rgba(201,168,76,0.06) 31px);
+      z-index: 1;
+    }
+    .thumb-cascade::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 20%;
+      width: 60px;
+      height: 70%;
+      background: linear-gradient(180deg, rgba(201,168,76,0.08), rgba(201,168,76,0.02));
+      z-index: 2;
+    }
+
+    /* Project 1: Harborview Residences */
+    .thumb-harbor {
+      background: linear-gradient(160deg, #0d3b4f 0%, #1a6b7a 50%, #0d4a5f 100%);
+    }
+    .thumb-harbor::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 20px, rgba(255,255,255,0.03) 20px, rgba(255,255,255,0.03) 21px);
+      z-index: 1;
+    }
+    .thumb-harbor::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 40%;
+      background: linear-gradient(0deg, rgba(201,168,76,0.06), transparent);
+      z-index: 2;
+    }
+
+    /* Project 2: Pacific Industrial Park */
+    .thumb-pacific {
+      background: linear-gradient(135deg, #1a1a2a 0%, #2d3748 50%, #1a2030 100%);
+    }
+    .thumb-pacific::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(201,168,76,0.04) 40px, rgba(201,168,76,0.04) 41px),
+        repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(201,168,76,0.03) 40px, rgba(201,168,76,0.03) 41px);
+      z-index: 1;
+    }
+    .thumb-pacific::after {
+      content: '';
+      position: absolute;
+      top: 20%;
+      right: 10%;
+      width: 80px;
+      height: 80px;
+      border: 2px solid rgba(201,168,76,0.1);
+      transform: rotate(45deg);
+      z-index: 2;
+    }
+
+    /* Project 3: Summit Medical */
+    .thumb-summit {
+      background: linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 50%, #1a4a7a 100%);
+    }
+    .thumb-summit::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(255,255,255,0.03) 50px, rgba(255,255,255,0.03) 51px),
+        repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(255,255,255,0.03) 50px, rgba(255,255,255,0.03) 51px);
+      z-index: 1;
+    }
+    .thumb-summit::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100px;
+      height: 100px;
+      border: 1.5px solid rgba(201,168,76,0.08);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+
+    /* Project 4: Northgate Mixed-Use */
+    .thumb-northgate {
+      background: linear-gradient(160deg, #2d1b4f 0%, #4a2d80 50%, #301a5a 100%);
+    }
+    .thumb-northgate::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(201,168,76,0.04) 35px, rgba(201,168,76,0.04) 36px),
+        repeating-linear-gradient(-45deg, transparent, transparent 35px, rgba(201,168,76,0.04) 35px, rgba(201,168,76,0.04) 36px);
+      z-index: 1;
+    }
+
+    /* Project 5: Puget Sound Logistics */
+    .thumb-puget {
+      background: linear-gradient(135deg, #1a2a1a 0%, #2d4a2d 50%, #1a3a1a 100%);
+    }
+    .thumb-puget::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(135deg, transparent, transparent 25px, rgba(201,168,76,0.04) 25px, rgba(201,168,76,0.04) 26px);
+      z-index: 1;
+    }
+    .thumb-puget::after {
+      content: '';
+      position: absolute;
+      top: 15%;
+      left: 10%;
+      width: 60px;
+      height: 60px;
+      border: 1.5px solid rgba(201,168,76,0.1);
+      transform: rotate(45deg);
+      z-index: 2;
+    }
+
+    /* Project 6: Cascade Heights */
+    .thumb-heights {
+      background: linear-gradient(160deg, #2a1f3d 0%, #4a3060 50%, #2d2040 100%);
+    }
+    .thumb-heights::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 30%, rgba(201,168,76,0.06) 0%, transparent 50%);
+      z-index: 1;
+    }
+    .thumb-heights::after {
+      content: '';
+      position: absolute;
+      bottom: -30px;
+      right: 20%;
+      width: 120px;
+      height: 120px;
+      border: 2px solid rgba(201,168,76,0.08);
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    /* Project 7: Emerald City Convention */
+    .thumb-emerald {
+      background: linear-gradient(135deg, #0d3b2d 0%, #1a6b4f 50%, #0d4a3a 100%);
+    }
+    .thumb-emerald::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 25% 25%, rgba(201,168,76,0.04) 0%, transparent 30%),
+        radial-gradient(circle at 75% 75%, rgba(201,168,76,0.04) 0%, transparent 30%),
+        radial-gradient(circle at 50% 50%, rgba(201,168,76,0.03) 0%, transparent 40%);
+      z-index: 1;
+    }
+
+    /* Project 8: Olympic Peninsula */
+    .thumb-olympic {
+      background: linear-gradient(135deg, #2d1a0d 0%, #5c3a1a 50%, #3a2010 100%);
+    }
+    .thumb-olympic::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-conic-gradient(from 0deg at 30% 40%, transparent 0deg, transparent 85deg, rgba(201,168,76,0.04) 85deg, rgba(201,168,76,0.04) 90deg);
+      z-index: 1;
+    }
+    .thumb-olympic::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 80px;
+      height: 80px;
+      border: 2px solid rgba(201,168,76,0.1);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+
+    /* Home Featured Cards */
+    .featured-thumb {
+      height: 220px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .featured-thumb .featured-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+    .card-lift:hover .featured-thumb::before {
+      opacity: 0.8;
+    }
+
+    /* Carousel-style project cards */
+    .proj-carousel {
+      position: relative;
+      height: 240px;
+      overflow: hidden;
+    }
+    .proj-carousel .carousel-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      z-index: 1;
+    }
+    .proj-carousel .carousel-slide.active-carousel {
+      opacity: 1;
+      z-index: 2;
+    }
+    .proj-carousel .carousel-slide-bg {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .proj-carousel .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(10,22,40,0.65);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      color: #fff;
+      padding: 0;
+    }
+    .proj-carousel .carousel-arrow:hover { background: rgba(10,22,40,0.85); }
+    .proj-carousel .carousel-arrow.arrow-left { left: 8px; }
+    .proj-carousel .carousel-arrow.arrow-right { right: 8px; }
+    .proj-carousel .carousel-dots {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      gap: 6px;
+    }
+    .proj-carousel .carousel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.4);
+      cursor: pointer;
+      transition: background 0.25s ease;
+      padding: 0;
+    }
+    .proj-carousel .carousel-dot.dot-active { background: var(--gold); }
+    .proj-carousel .carousel-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 10;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 9999px;
+    }
+
+    /* Modal Carousel */
+    .modal-carousel {
+      position: relative;
+      height: 250px;
+      overflow: hidden;
+      border-radius: 12px 12px 0 0;
+    }
+    @media (min-width: 768px) { .modal-carousel { height: 350px; } }
+    .modal-carousel .carousel-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      z-index: 1;
+    }
+    .modal-carousel .carousel-slide.active-carousel { opacity: 1; z-index: 2; }
+    .modal-carousel .carousel-slide-bg {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .modal-carousel .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(10,22,40,0.65);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      color: #fff;
+      padding: 0;
+    }
+    .modal-carousel .carousel-arrow:hover { background: rgba(10,22,40,0.85); }
+    .modal-carousel .carousel-arrow.arrow-left { left: 12px; }
+    .modal-carousel .carousel-arrow.arrow-right { right: 12px; }
+    .modal-carousel .carousel-dots {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+    }
+    .modal-carousel .carousel-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.4);
+      cursor: pointer;
+      transition: background 0.25s ease;
+      padding: 0;
+    }
+    .modal-carousel .carousel-dot.dot-active { background: var(--gold); }
+
+    /* Modal slide CSS themes */
+    .modal-slide-theme {
+      position: relative;
+      overflow: hidden;
+    }
+    .modal-slide-theme::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    .modal-slide-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: #fff;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.5);
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding: 0 2rem;
+    }
+    @media (min-width: 768px) {
+      .modal-slide-title { font-size: 2rem; }
+    }
+    .modal-slide-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.5);
+      position: relative;
+      z-index: 5;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body data-id="0" class="bg-cream min-h-screen flex flex-col">
+  <app-icon data-id="1" hidden data-icon="hard-hat" data-palette="Earth"></app-icon>
+
+  <!-- HEADER -->
+  <header data-id="2" id="site-header-h1k2" class="fixed top-0 left-0 right-0 z-50 bg-navy">
+    <div data-id="3" class="max-w-7xl mx-auto h-full flex items-center justify-between px-4 md:px-6 lg:px-8">
+      <div data-id="4" id="logo-area-a9b3" class="flex items-center gap-3 cursor-pointer flex-shrink-0">
+        <div data-id="5" class="logo-mono">VP</div>
+        <div data-id="6" class="hidden sm:block">
+          <div data-id="7" class="text-white font-display font-bold text-base tracking-wider leading-tight">VISION PRO</div>
+          <div data-id="8" class="text-gold-light font-body text-[10px] font-semibold tracking-[0.25em] uppercase leading-tight">Construction</div>
+        </div>
+      </div>
+      <nav data-id="9" id="desktop-nav-n4m1" class="hidden md:flex items-center gap-6 lg:gap-8">
+        <a data-id="10" class="nav-link text-white text-sm font-medium tracking-wide cursor-pointer active" data-page="home">Home</a>
+        <a data-id="11" class="nav-link text-white text-sm font-medium tracking-wide cursor-pointer" data-page="services">Services</a>
+        <a data-id="12" class="nav-link text-white text-sm font-medium tracking-wide cursor-pointer" data-page="projects">Projects</a>
+        <a data-id="13" class="nav-link text-white text-sm font-medium tracking-wide cursor-pointer" data-page="about">About</a>
+        <a data-id="14" class="nav-link text-white text-sm font-medium tracking-wide cursor-pointer" data-page="contact">Contact</a>
+      </nav>
+      <div data-id="15" class="flex items-center gap-3 flex-shrink-0">
+        <button data-id="16" id="quote-btn-hdr-q1w2" class="hidden md:inline-flex btn-gold px-5 py-2.5 rounded text-sm">Get a Quote</button>
+        <button data-id="17" id="mobile-menu-btn-m3k4" class="md:hidden text-white p-2">
+          <i data-id="18" data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE MENU -->
+  <div data-id="19" id="mobile-menu-overlay-o5p6" class="fixed inset-0 z-[60] bg-navy/95 mobile-menu flex flex-col">
+    <div data-id="20" class="flex items-center justify-between px-4 py-4">
+      <div data-id="21" class="flex items-center gap-3">
+        <div data-id="22" class="logo-mono">VP</div>
+        <div data-id="23">
+          <div data-id="24" class="text-white font-display font-bold text-base tracking-wider leading-tight">VISION PRO</div>
+          <div data-id="25" class="text-gold-light font-body text-[10px] font-semibold tracking-[0.25em] uppercase">Construction</div>
+        </div>
+      </div>
+      <button data-id="26" id="mobile-menu-close-c7d8" class="text-white p-2"><i data-id="27" data-lucide="x" class="w-6 h-6"></i></button>
+    </div>
+    <nav data-id="28" class="flex flex-col items-center justify-center flex-1 gap-7">
+      <a data-id="29" class="mobile-nav-link text-white text-2xl font-display font-semibold cursor-pointer" data-page="home">Home</a>
+      <a data-id="30" class="mobile-nav-link text-white text-2xl font-display font-semibold cursor-pointer" data-page="services">Services</a>
+      <a data-id="31" class="mobile-nav-link text-white text-2xl font-display font-semibold cursor-pointer" data-page="projects">Projects</a>
+      <a data-id="32" class="mobile-nav-link text-white text-2xl font-display font-semibold cursor-pointer" data-page="about">About</a>
+      <a data-id="33" class="mobile-nav-link text-white text-2xl font-display font-semibold cursor-pointer" data-page="contact">Contact</a>
+      <button data-id="34" id="mobile-quote-btn-e9f0" class="btn-gold px-8 py-3 rounded text-base mt-6">Get a Quote</button>
+    </nav>
+  </div>
+
+  <main data-id="35" class="flex-1" style="margin-top:72px;">
+
+    <!-- ==================== HOME ==================== -->
+    <div data-id="36" id="page-home" class="page-section active">
+
+      <!-- Hero -->
+      <section data-id="37" id="home-hero-h1a1" class="hero-home-bg hero-full relative">
+        <div data-id="38" class="hero-home-accent1"></div>
+        <div data-id="39" class="hero-home-accent2"></div>
+        <div data-id="40" class="hero-home-accent3"></div>
+        <div data-id="41" class="hero-home-accent4"></div>
+        <div data-id="42" class="hero-home-accent5"></div>
+        <div data-id="43" class="hero-home-accent6"></div>
+        <div data-id="44" class="geo-grid">
+          <div data-id="45" class="line-h" style="top:20%"></div>
+          <div data-id="46" class="line-h" style="top:50%"></div>
+          <div data-id="47" class="line-h" style="top:80%"></div>
+          <div data-id="48" class="line-v" style="left:15%"></div>
+          <div data-id="49" class="line-v" style="left:45%"></div>
+          <div data-id="50" class="line-v" style="left:75%"></div>
+          <div data-id="51" class="diamond" style="width:80px;height:80px;top:15%;left:60%"></div>
+          <div data-id="52" class="diamond" style="width:50px;height:50px;top:65%;left:25%"></div>
+          <div data-id="53" class="diamond" style="width:120px;height:120px;top:30%;right:8%"></div>
+          <div data-id="54" class="triangle" style="top:70%;left:70%"></div>
+          <div data-id="55" class="triangle" style="top:20%;left:10%;transform:rotate(180deg)"></div>
+        </div>
+        <div data-id="56" class="relative z-10 flex-1 flex items-center max-w-7xl mx-auto px-5 md:px-8 w-full py-12 md:py-20">
+          <div data-id="57" class="max-w-3xl">
+            <p data-id="58" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.3em] uppercase mb-4 md:mb-6">Building Tomorrow's Legacy</p>
+            <h1 data-id="59" id="hero-headline-b2c3" class="font-display text-white text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black leading-[1.1] mb-5 md:mb-6">We Build What Others<br data-id="60" class="hidden sm:block">Only Imagine</h1>
+            <p data-id="61" class="text-white/75 font-body text-base md:text-lg font-light leading-relaxed max-w-xl mb-8 md:mb-10">Premium general contracting for commercial, residential, and industrial projects across the Pacific Northwest.</p>
+            <div data-id="62" class="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
+              <button data-id="63" id="hero-projects-btn-d4e5" class="btn-gold px-7 py-3.5 rounded text-sm cursor-pointer text-center">View Our Projects</button>
+              <button data-id="64" id="hero-estimate-btn-f6g7" class="btn-outline px-7 py-3.5 rounded text-sm cursor-pointer text-center">Get a Free Estimate</button>
+            </div>
+          </div>
+        </div>
+        <div data-id="65" class="hidden lg:block absolute bottom-32 left-1/2 -translate-x-1/2 chevron-anim text-white/40 z-10">
+          <i data-id="66" data-lucide="chevron-down" class="w-7 h-7"></i>
+        </div>
+        <div data-id="67" class="relative z-10 bg-navy-light/90 border-t border-gold/20 flex-shrink-0">
+          <div data-id="68" class="max-w-7xl mx-auto px-5 md:px-8 py-5 md:py-7 grid grid-cols-2 md:grid-cols-4 gap-y-5 gap-x-4 md:gap-6">
+            <div data-id="69" class="text-center">
+              <div data-id="70" class="stat-number text-gold font-display text-2xl sm:text-3xl md:text-4xl font-bold" data-target="25">0</div>
+              <div data-id="71" class="text-white/60 text-xs font-body mt-1.5 tracking-wide">Years Experience</div>
+            </div>
+            <div data-id="72" class="text-center">
+              <div data-id="73" class="stat-number text-gold font-display text-2xl sm:text-3xl md:text-4xl font-bold" data-target="500">0</div>
+              <div data-id="74" class="text-white/60 text-xs font-body mt-1.5 tracking-wide">Projects Completed</div>
+            </div>
+            <div data-id="75" class="text-center">
+              <div data-id="76" class="stat-number text-gold font-display text-2xl sm:text-3xl md:text-4xl font-bold" data-target="2" data-prefix="$" data-suffix="B+">0</div>
+              <div data-id="77" class="text-white/60 text-xs font-body mt-1.5 tracking-wide">Construction Value</div>
+            </div>
+            <div data-id="78" class="text-center">
+              <div data-id="79" class="stat-number text-gold font-display text-2xl sm:text-3xl md:text-4xl font-bold" data-target="98" data-suffix="%">0</div>
+              <div data-id="80" class="text-white/60 text-xs font-body mt-1.5 tracking-wide">Client Satisfaction</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Services Teaser -->
+      <section data-id="81" id="home-services-i8j9" class="section-pad bg-cream">
+        <div data-id="82" class="max-w-7xl mx-auto px-5 md:px-8">
+          <div data-id="83" class="text-center mb-10 md:mb-14">
+            <p data-id="84" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-3">Our Expertise</p>
+            <h2 data-id="85" class="font-display text-ink text-2xl sm:text-3xl md:text-4xl font-bold mb-4">What We Build</h2>
+            <p data-id="86" class="text-ink/60 font-body max-w-xl mx-auto text-sm md:text-base">Comprehensive construction services tailored to your vision.</p>
+          </div>
+          <div data-id="87" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+            <div data-id="88" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent cursor-pointer">
+              <div data-id="89" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center mb-4 md:mb-5">
+                <i data-id="90" data-lucide="building-2" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i>
+              </div>
+              <h3 data-id="91" class="font-display text-base md:text-lg font-semibold mb-2 text-ink">Commercial Construction</h3>
+              <p data-id="92" class="text-ink/60 text-sm font-body leading-relaxed mb-4">Office buildings, retail centers, and hospitality projects delivered with precision and excellence.</p>
+              <span data-id="93" class="text-gold text-sm font-semibold inline-flex items-center gap-1 nav-to-services cursor-pointer">Learn More <i data-id="94" data-lucide="arrow-right" class="w-4 h-4"></i></span>
+            </div>
+            <div data-id="95" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent cursor-pointer">
+              <div data-id="96" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center mb-4 md:mb-5">
+                <i data-id="97" data-lucide="home" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i>
+              </div>
+              <h3 data-id="98" class="font-display text-base md:text-lg font-semibold mb-2 text-ink">Residential Development</h3>
+              <p data-id="99" class="text-ink/60 text-sm font-body leading-relaxed mb-4">Luxury homes, multi-family complexes, and premium renovations crafted for modern living.</p>
+              <span data-id="100" class="text-gold text-sm font-semibold inline-flex items-center gap-1 nav-to-services cursor-pointer">Learn More <i data-id="101" data-lucide="arrow-right" class="w-4 h-4"></i></span>
+            </div>
+            <div data-id="102" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent cursor-pointer">
+              <div data-id="103" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center mb-4 md:mb-5">
+                <i data-id="104" data-lucide="warehouse" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i>
+              </div>
+              <h3 data-id="105" class="font-display text-base md:text-lg font-semibold mb-2 text-ink">Industrial &amp; Infrastructure</h3>
+              <p data-id="106" class="text-ink/60 text-sm font-body leading-relaxed mb-4">Warehouses, manufacturing facilities, and civil works built to withstand the test of time.</p>
+              <span data-id="107" class="text-gold text-sm font-semibold inline-flex items-center gap-1 nav-to-services cursor-pointer">Learn More <i data-id="108" data-lucide="arrow-right" class="w-4 h-4"></i></span>
+            </div>
+            <div data-id="109" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent cursor-pointer">
+              <div data-id="110" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center mb-4 md:mb-5">
+                <i data-id="111" data-lucide="pencil-ruler" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i>
+              </div>
+              <h3 data-id="112" class="font-display text-base md:text-lg font-semibold mb-2 text-ink">Design-Build</h3>
+              <p data-id="113" class="text-ink/60 text-sm font-body leading-relaxed mb-4">Integrated design and construction for streamlined delivery and single-source accountability.</p>
+              <span data-id="114" class="text-gold text-sm font-semibold inline-flex items-center gap-1 nav-to-services cursor-pointer">Learn More <i data-id="115" data-lucide="arrow-right" class="w-4 h-4"></i></span>
+            </div>
+            <div data-id="116" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent cursor-pointer">
+              <div data-id="117" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center mb-4 md:mb-5">
+                <i data-id="118" data-lucide="clipboard-check" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i>
+              </div>
+              <h3 data-id="119" class="font-display text-base md:text-lg font-semibold mb-2 text-ink">Project Management</h3>
+              <p data-id="120" class="text-ink/60 text-sm font-body leading-relaxed mb-4">End-to-end oversight, consulting, and owner's representation for complex projects.</p>
+              <span data-id="121" class="text-gold text-sm font-semibold inline-flex items-center gap-1 nav-to-services cursor-pointer">Learn More <i data-id="122" data-lucide="arrow-right" class="w-4 h-4"></i></span>
+            </div>
+            <div data-id="123" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent cursor-pointer">
+              <div data-id="124" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center mb-4 md:mb-5">
+                <i data-id="125" data-lucide="hammer" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i>
+              </div>
+              <h3 data-id="126" class="font-display text-base md:text-lg font-semibold mb-2 text-ink">Renovation &amp; Retrofit</h3>
+              <p data-id="127" class="text-ink/60 text-sm font-body leading-relaxed mb-4">Modernizing existing structures with seismic upgrades, historic preservation, and energy retrofits.</p>
+              <span data-id="128" class="text-gold text-sm font-semibold inline-flex items-center gap-1 nav-to-services cursor-pointer">Learn More <i data-id="129" data-lucide="arrow-right" class="w-4 h-4"></i></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured Projects -->
+      <section data-id="130" id="home-featured-k0l1" class="section-pad bg-white">
+        <div data-id="131" class="max-w-7xl mx-auto px-5 md:px-8">
+          <div data-id="132" class="text-center mb-10 md:mb-14">
+            <p data-id="133" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-3">Portfolio</p>
+            <h2 data-id="134" class="font-display text-ink text-2xl sm:text-3xl md:text-4xl font-bold mb-4">Signature Projects</h2>
+          </div>
+          <div data-id="135" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            <!-- Cascade Corporate Tower -->
+            <div data-id="136" class="card-lift rounded-lg overflow-hidden border border-transparent bg-cream">
+              <div data-id="137" class="featured-thumb thumb-cascade">
+                <div data-id="138" class="featured-overlay">
+                  <span data-id="139" class="text-xs uppercase tracking-widest text-white/80 mb-1">Commercial</span>
+                  <span data-id="140" class="font-display text-lg md:text-xl font-bold text-white drop-shadow-lg">Cascade Tower</span>
+                </div>
+                <div data-id="141" class="thumb-gold-line"></div>
+              </div>
+              <div data-id="142" class="p-5 md:p-6">
+                <span data-id="143" class="inline-block bg-gold/15 text-gold text-xs font-semibold px-3 py-1 rounded-full mb-3">Commercial</span>
+                <h3 data-id="144" class="font-display text-base md:text-lg font-bold text-ink mb-1">Cascade Corporate Tower</h3>
+                <p data-id="145" class="text-ink/50 text-sm mb-3">Seattle, WA · 2024</p>
+                <p data-id="146" class="text-ink/60 text-sm leading-relaxed mb-4">42-story Class A office tower, 850,000 sqft flagship development.</p>
+                <span data-id="147" class="text-gold text-sm font-semibold inline-flex items-center gap-1 cursor-pointer nav-to-projects">View Project <i data-id="148" data-lucide="arrow-right" class="w-4 h-4"></i></span>
+              </div>
+            </div>
+            <!-- Harborview Residences -->
+            <div data-id="149" class="card-lift rounded-lg overflow-hidden border border-transparent bg-cream">
+              <div data-id="150" class="featured-thumb thumb-harbor">
+                <div data-id="151" class="featured-overlay">
+                  <span data-id="152" class="text-xs uppercase tracking-widest text-white/80 mb-1">Residential</span>
+                  <span data-id="153" class="font-display text-lg md:text-xl font-bold text-white drop-shadow-lg">Harborview</span>
+                </div>
+                <div data-id="154" class="thumb-gold-line"></div>
+              </div>
+              <div data-id="155" class="p-5 md:p-6">
+                <span data-id="156" class="inline-block bg-navy/10 text-navy text-xs font-semibold px-3 py-1 rounded-full mb-3">Residential</span>
+                <h3 data-id="157" class="font-display text-base md:text-lg font-bold text-ink mb-1">Harborview Residences</h3>
+                <p data-id="158" class="text-ink/50 text-sm mb-3">Bellevue, WA · 2023</p>
+                <p data-id="159" class="text-ink/60 text-sm leading-relaxed mb-4">180-unit luxury waterfront development redefining modern living.</p>
+                <span data-id="160" class="text-gold text-sm font-semibold inline-flex items-center gap-1 cursor-pointer nav-to-projects">View Project <i data-id="161" data-lucide="arrow-right" class="w-4 h-4"></i></span>
+              </div>
+            </div>
+            <!-- Pacific Industrial Park -->
+            <div data-id="162" class="card-lift rounded-lg overflow-hidden border border-transparent bg-cream">
+              <div data-id="163" class="featured-thumb thumb-pacific">
+                <div data-id="164" class="featured-overlay">
+                  <span data-id="165" class="text-xs uppercase tracking-widest text-white/80 mb-1">Industrial</span>
+                  <span data-id="166" class="font-display text-lg md:text-xl font-bold text-white drop-shadow-lg">Pacific Industrial</span>
+                </div>
+                <div data-id="167" class="thumb-gold-line"></div>
+              </div>
+              <div data-id="168" class="p-5 md:p-6">
+                <span data-id="169" class="inline-block bg-green-100 text-green-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">Industrial</span>
+                <h3 data-id="170" class="font-display text-base md:text-lg font-bold text-ink mb-1">Pacific Industrial Park</h3>
+                <p data-id="171" class="text-ink/50 text-sm mb-3">Tacoma, WA · 2024</p>
+                <p data-id="172" class="text-ink/60 text-sm leading-relaxed mb-4">500,000 sqft distribution center with tilt-up construction.</p>
+                <span data-id="173" class="text-gold text-sm font-semibold inline-flex items-center gap-1 cursor-pointer nav-to-projects">View Project <i data-id="174" data-lucide="arrow-right" class="w-4 h-4"></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Why Choose Us -->
+      <section data-id="175" id="home-why-m2n3" class="section-pad bg-navy relative overflow-hidden">
+        <div data-id="176" class="geo-grid">
+          <div data-id="177" class="diamond" style="width:150px;height:150px;top:10%;right:5%;border-color:rgba(201,168,76,0.08)"></div>
+          <div data-id="178" class="diamond" style="width:80px;height:80px;bottom:15%;left:8%;border-color:rgba(201,168,76,0.08)"></div>
+        </div>
+        <div data-id="179" class="max-w-7xl mx-auto px-5 md:px-8 relative z-10">
+          <div data-id="180" class="text-center mb-10 md:mb-14">
+            <p data-id="181" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-3">Why Us</p>
+            <h2 data-id="182" class="font-display text-white text-2xl sm:text-3xl md:text-4xl font-bold mb-4">The Vision Pro Difference</h2>
+          </div>
+          <div data-id="183" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
+            <div data-id="184" class="text-center">
+              <div data-id="185" class="w-14 h-14 md:w-16 md:h-16 mx-auto mb-4 md:mb-5 rounded-full border-2 border-gold/30 flex items-center justify-center">
+                <i data-id="186" data-lucide="shield-check" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i>
+              </div>
+              <h3 data-id="187" class="font-display text-white text-base md:text-lg font-semibold mb-2">Safety First</h3>
+              <p data-id="188" class="text-white/50 text-sm font-body leading-relaxed">Zero-incident goal with rigorous site protocols and continuous training.</p>
+            </div>
+            <div data-id="189" class="text-center">
+              <div data-id="190" class="w-14 h-14 md:w-16 md:h-16 mx-auto mb-4 md:mb-5 rounded-full border-2 border-gold/30 flex items-center justify-center">
+                <i data-id="191" data-lucide="clock" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i>
+              </div>
+              <h3 data-id="192" class="font-display text-white text-base md:text-lg font-semibold mb-2">On-Time Delivery</h3>
+              <p data-id="193" class="text-white/50 text-sm font-body leading-relaxed">94% of projects delivered on or ahead of schedule — every time.</p>
+            </div>
+            <div data-id="194" class="text-center">
+              <div data-id="195" class="w-14 h-14 md:w-16 md:h-16 mx-auto mb-4 md:mb-5 rounded-full border-2 border-gold/30 flex items-center justify-center">
+                <i data-id="196" data-lucide="badge-dollar-sign" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i>
+              </div>
+              <h3 data-id="197" class="font-display text-white text-base md:text-lg font-semibold mb-2">Budget Integrity</h3>
+              <p data-id="198" class="text-white/50 text-sm font-body leading-relaxed">Transparent pricing with no surprise overruns. Your budget is our commitment.</p>
+            </div>
+            <div data-id="199" class="text-center">
+              <div data-id="200" class="w-14 h-14 md:w-16 md:h-16 mx-auto mb-4 md:mb-5 rounded-full border-2 border-gold/30 flex items-center justify-center">
+                <i data-id="201" data-lucide="award" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i>
+              </div>
+              <h3 data-id="202" class="font-display text-white text-base md:text-lg font-semibold mb-2">Quality Guaranteed</h3>
+              <p data-id="203" class="text-white/50 text-sm font-body leading-relaxed">5-year workmanship warranty on every project we deliver.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Testimonials -->
+      <section data-id="204" id="home-testimonials-o4p5" class="section-pad bg-cream">
+        <div data-id="205" class="max-w-7xl mx-auto px-5 md:px-8">
+          <div data-id="206" class="text-center mb-10 md:mb-14">
+            <p data-id="207" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-3">Testimonials</p>
+            <h2 data-id="208" class="font-display text-ink text-2xl sm:text-3xl md:text-4xl font-bold mb-4">What Our Clients Say</h2>
+          </div>
+          <div data-id="209" class="max-w-3xl mx-auto relative">
+            <div data-id="210" id="testimonial-container-q6r7" class="min-h-[280px] sm:min-h-[260px] md:min-h-[300px]">
+              <div data-id="211" class="testimonial-slide active-slide">
+                <div data-id="212" class="bg-white rounded-xl p-6 sm:p-8 md:p-12 text-center shadow-sm">
+                  <div data-id="213" class="quote-mark mb-2">"</div>
+                  <p data-id="214" class="text-ink/80 text-base md:text-lg font-body leading-relaxed italic mb-6 md:mb-8">Vision Pro delivered our corporate headquarters 3 weeks early and under budget. The quality exceeded every expectation.</p>
+                  <div data-id="215" class="font-display font-semibold text-ink">James Whitfield</div>
+                  <div data-id="216" class="text-ink/50 text-sm font-body mt-1">CEO, Pacific Ventures Group</div>
+                </div>
+              </div>
+              <div data-id="217" class="testimonial-slide">
+                <div data-id="218" class="bg-white rounded-xl p-6 sm:p-8 md:p-12 text-center shadow-sm">
+                  <div data-id="219" class="quote-mark mb-2">"</div>
+                  <p data-id="220" class="text-ink/80 text-base md:text-lg font-body leading-relaxed italic mb-6 md:mb-8">Their design-build approach transformed our vision into reality. Professionalism at every stage.</p>
+                  <div data-id="221" class="font-display font-semibold text-ink">Rachel Chen</div>
+                  <div data-id="222" class="text-ink/50 text-sm font-body mt-1">Development Director, Harborview Properties</div>
+                </div>
+              </div>
+              <div data-id="223" class="testimonial-slide">
+                <div data-id="224" class="bg-white rounded-xl p-6 sm:p-8 md:p-12 text-center shadow-sm">
+                  <div data-id="225" class="quote-mark mb-2">"</div>
+                  <p data-id="226" class="text-ink/80 text-base md:text-lg font-body leading-relaxed italic mb-6 md:mb-8">The most organized construction team we've ever worked with. Communication was flawless.</p>
+                  <div data-id="227" class="font-display font-semibold text-ink">David Okafor</div>
+                  <div data-id="228" class="text-ink/50 text-sm font-body mt-1">VP Operations, NorthShore Industrial</div>
+                </div>
+              </div>
+            </div>
+            <div data-id="229" id="testimonial-dots-s8t9" class="flex justify-center gap-3 mt-6 md:mt-8">
+              <button data-id="230" class="dot w-3 h-3 rounded-full bg-gold cursor-pointer" data-slide="0"></button>
+              <button data-id="231" class="dot w-3 h-3 rounded-full bg-gold/30 cursor-pointer" data-slide="1"></button>
+              <button data-id="232" class="dot w-3 h-3 rounded-full bg-gold/30 cursor-pointer" data-slide="2"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Clients -->
+      <section data-id="233" id="home-clients-u0v1" class="py-12 md:py-16 bg-white border-y border-ink/5">
+        <div data-id="234" class="max-w-7xl mx-auto px-5 md:px-8">
+          <p data-id="235" class="text-center text-ink/40 text-xs md:text-sm font-body tracking-widest uppercase mb-8 md:mb-10">Trusted By Industry Leaders</p>
+          <div data-id="236" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 md:gap-8 items-center justify-items-center">
+            <span data-id="237" class="text-ink/25 font-display text-sm md:text-lg font-bold tracking-wide text-center">Pacific Ventures</span>
+            <span data-id="238" class="text-ink/25 font-body text-xs md:text-sm font-bold tracking-wider uppercase text-center">Harborview Properties</span>
+            <span data-id="239" class="text-ink/25 font-display text-sm md:text-lg font-semibold italic text-center">NorthShore Industrial</span>
+            <span data-id="240" class="text-ink/25 font-body text-xs md:text-sm font-bold uppercase tracking-widest text-center">Cascade Development</span>
+            <span data-id="241" class="text-ink/25 font-display text-sm md:text-lg font-bold text-center">Summit Realty</span>
+            <span data-id="242" class="text-ink/25 font-body text-xs md:text-sm font-semibold tracking-wider uppercase text-center">Puget Sound Holdings</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA Banner -->
+      <section data-id="243" id="home-cta-w2x3" class="relative py-16 md:py-20 lg:py-24 bg-navy overflow-hidden">
+        <div data-id="244" class="absolute inset-0" style="background: linear-gradient(135deg, #0A1628 60%, #C9A84C 60%); opacity: 0.15;"></div>
+        <div data-id="245" class="geo-grid">
+          <div data-id="246" class="diamond" style="width:200px;height:200px;top:-5%;right:20%;border-color:rgba(201,168,76,0.1)"></div>
+        </div>
+        <div data-id="247" class="relative z-10 max-w-3xl mx-auto px-5 md:px-8 text-center">
+          <h2 data-id="248" class="font-display text-white text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-5">Ready to Build Something Extraordinary?</h2>
+          <p data-id="249" class="text-white/60 font-body text-base md:text-lg mb-8 md:mb-10">Contact us today for a complimentary project consultation.</p>
+          <button data-id="250" id="home-cta-btn-y4z5" class="btn-gold px-8 md:px-10 py-3.5 md:py-4 rounded text-sm md:text-base cursor-pointer">Start Your Project</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== SERVICES ==================== -->
+    <div data-id="251" id="page-services" class="page-section">
+      <section data-id="252" class="hero-services-bg py-20 md:py-28 lg:py-36 relative">
+        <div data-id="253" class="geo-grid">
+          <div data-id="254" class="line-h" style="top:30%"></div><div data-id="255" class="line-h" style="top:70%"></div>
+          <div data-id="256" class="line-v" style="left:20%"></div><div data-id="257" class="line-v" style="left:80%"></div>
+          <div data-id="258" class="diamond" style="width:100px;height:100px;top:20%;right:15%;border-color:rgba(201,168,76,0.1)"></div>
+        </div>
+        <div data-id="259" class="relative z-10 max-w-7xl mx-auto px-5 md:px-8 text-center">
+          <p data-id="260" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-4">What We Do</p>
+          <h1 data-id="261" class="font-display text-white text-3xl md:text-4xl lg:text-5xl font-bold mb-4">Our Services</h1>
+          <div data-id="262" class="text-white/40 text-sm font-body">Home <span data-id="263" class="mx-2">/</span> <span data-id="264" class="text-gold">Services</span></div>
+        </div>
+      </section>
+
+      <section data-id="265" class="section-pad bg-cream">
+        <div data-id="266" class="max-w-7xl mx-auto px-5 md:px-8">
+          <p data-id="267" class="text-ink/70 font-body text-sm md:text-base lg:text-lg max-w-3xl mx-auto text-center mb-12 md:mb-16 leading-relaxed">Vision Pro Construction offers a full spectrum of construction services — from ground-up commercial towers to delicate historic renovations. Every project benefits from our 25 years of experience, industry-leading safety record, and unwavering commitment to quality.</p>
+          <div data-id="268" class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8" id="services-grid-a1b2">
+            <div data-id="269" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="270" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="271" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="272" data-lucide="building-2" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="273">
+                  <h3 data-id="274" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Commercial Construction</h3>
+                  <p data-id="275" class="text-ink/60 text-sm font-body leading-relaxed">From Class A office towers to boutique hotels and medical facilities, we deliver commercial projects that set new standards in design, quality, and functionality.</p>
+                </div>
+              </div>
+              <ul data-id="276" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="277" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="278" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Ground-up construction</li>
+                <li data-id="279" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="280" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Tenant improvements</li>
+                <li data-id="281" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="282" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Base building work</li>
+                <li data-id="283" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="284" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Core &amp; shell</li>
+                <li data-id="285" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="286" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Seismic upgrades</li>
+              </ul>
+              <div data-id="287"><button data-id="288" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="289" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="290" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="291" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="292" data-lucide="home" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="293">
+                  <h3 data-id="294" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Residential Development</h3>
+                  <p data-id="295" class="text-ink/60 text-sm font-body leading-relaxed">We build exceptional residences — from luxury custom homes to large-scale multi-family developments. Every detail is crafted with care.</p>
+                </div>
+              </div>
+              <ul data-id="296" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="297" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="298" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Custom home builds</li>
+                <li data-id="299" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="300" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Multi-family complexes</li>
+                <li data-id="301" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="302" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Luxury renovations</li>
+                <li data-id="303" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="304" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>ADU construction</li>
+                <li data-id="305" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="306" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Historic restoration</li>
+              </ul>
+              <div data-id="307"><button data-id="308" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="309" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="310" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="311" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="312" data-lucide="warehouse" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="313">
+                  <h3 data-id="314" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Industrial &amp; Infrastructure</h3>
+                  <p data-id="315" class="text-ink/60 text-sm font-body leading-relaxed">Our industrial division specializes in large-scale facilities — distribution centers, manufacturing plants, and civil infrastructure projects.</p>
+                </div>
+              </div>
+              <ul data-id="316" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="317" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="318" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Tilt-up construction</li>
+                <li data-id="319" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="320" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Heavy manufacturing facilities</li>
+                <li data-id="321" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="322" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Distribution centers</li>
+                <li data-id="323" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="324" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Site civil work</li>
+                <li data-id="325" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="326" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Utilities &amp; infrastructure</li>
+              </ul>
+              <div data-id="327"><button data-id="328" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="329" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="330" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="331" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="332" data-lucide="pencil-ruler" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="333">
+                  <h3 data-id="334" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Design-Build</h3>
+                  <p data-id="335" class="text-ink/60 text-sm font-body leading-relaxed">Our integrated design-build delivery method brings architects, engineers, and builders together from day one — eliminating silos and reducing costs.</p>
+                </div>
+              </div>
+              <ul data-id="336" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="337" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="338" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Single-source accountability</li>
+                <li data-id="339" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="340" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Accelerated schedule</li>
+                <li data-id="341" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="342" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Cost certainty</li>
+                <li data-id="343" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="344" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Collaborative design process</li>
+                <li data-id="345" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="346" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Value engineering</li>
+              </ul>
+              <div data-id="347"><button data-id="348" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="349" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="350" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="351" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="352" data-lucide="clipboard-check" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="353">
+                  <h3 data-id="354" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Project Management</h3>
+                  <p data-id="355" class="text-ink/60 text-sm font-body leading-relaxed">Our seasoned project managers provide end-to-end oversight and consulting services — acting as your trusted advocate.</p>
+                </div>
+              </div>
+              <ul data-id="356" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="357" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="358" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Owner's representation</li>
+                <li data-id="359" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="360" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Schedule management</li>
+                <li data-id="361" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="362" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Cost control</li>
+                <li data-id="363" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="364" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Quality assurance</li>
+                <li data-id="365" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="366" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Risk management</li>
+              </ul>
+              <div data-id="367"><button data-id="368" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="369" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="370" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="371" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="372" data-lucide="hammer" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="373">
+                  <h3 data-id="374" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Renovation &amp; Retrofit</h3>
+                  <p data-id="375" class="text-ink/60 text-sm font-body leading-relaxed">Breathe new life into existing structures. From seismic retrofitting to adaptive reuse and energy-efficient upgrades.</p>
+                </div>
+              </div>
+              <ul data-id="376" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="377" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="378" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Seismic retrofitting</li>
+                <li data-id="379" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="380" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Historic preservation</li>
+                <li data-id="381" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="382" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Adaptive reuse</li>
+                <li data-id="383" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="384" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Energy upgrades</li>
+                <li data-id="385" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="386" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>ADA compliance</li>
+              </ul>
+              <div data-id="387"><button data-id="388" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="389" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="390" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="391" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="392" data-lucide="bath" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="393">
+                  <h3 data-id="394" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Bathroom Remodel</h3>
+                  <p data-id="395" class="text-ink/60 text-sm font-body leading-relaxed">Transform your bathroom with modern fixtures, custom tilework, and expert craftsmanship.</p>
+                </div>
+              </div>
+              <ul data-id="396" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="397" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="398" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Full bathroom renovations</li>
+                <li data-id="399" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="400" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Tile &amp; flooring installation</li>
+                <li data-id="401" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="402" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Fixture &amp; vanity upgrades</li>
+                <li data-id="403" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="404" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Shower &amp; tub conversions</li>
+                <li data-id="405" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="406" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>ADA-accessible remodels</li>
+              </ul>
+              <div data-id="407"><button data-id="408" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="409" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="410" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="411" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="412" data-lucide="cooking-pot" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="413">
+                  <h3 data-id="414" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Kitchen Remodel</h3>
+                  <p data-id="415" class="text-ink/60 text-sm font-body leading-relaxed">Upgrade your kitchen with custom cabinetry, countertops, and premium finishes.</p>
+                </div>
+              </div>
+              <ul data-id="416" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="417" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="418" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Custom cabinet installation</li>
+                <li data-id="419" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="420" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Countertop replacement</li>
+                <li data-id="421" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="422" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Kitchen layout redesign</li>
+                <li data-id="423" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="424" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Appliance integration</li>
+                <li data-id="425" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="426" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Backsplash &amp; flooring</li>
+              </ul>
+              <div data-id="427"><button data-id="428" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="429" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="430" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="431" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="432" data-lucide="layers" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="433">
+                  <h3 data-id="434" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Flooring</h3>
+                  <p data-id="435" class="text-ink/60 text-sm font-body leading-relaxed">Professional installation of hardwood, tile, vinyl, and carpet across all project types.</p>
+                </div>
+              </div>
+              <ul data-id="436" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="437" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="438" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Hardwood &amp; engineered wood</li>
+                <li data-id="439" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="440" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Tile &amp; stone installation</li>
+                <li data-id="441" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="442" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Luxury vinyl plank</li>
+                <li data-id="443" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="444" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Carpet installation</li>
+                <li data-id="445" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="446" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Floor leveling &amp; prep</li>
+              </ul>
+              <div data-id="447"><button data-id="448" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="449" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="450" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="451" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="452" data-lucide="panel-left" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="453">
+                  <h3 data-id="454" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Siding</h3>
+                  <p data-id="455" class="text-ink/60 text-sm font-body leading-relaxed">Durable, weather-resistant siding solutions that enhance curb appeal and protect your structure.</p>
+                </div>
+              </div>
+              <ul data-id="456" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="457" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="458" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Fiber cement siding</li>
+                <li data-id="459" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="460" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Vinyl &amp; composite siding</li>
+                <li data-id="461" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="462" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Wood siding &amp; trim</li>
+                <li data-id="463" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="464" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Siding repair &amp; replacement</li>
+                <li data-id="465" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="466" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Moisture barrier installation</li>
+              </ul>
+              <div data-id="467"><button data-id="468" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="469" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="470" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="471" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="472" data-lucide="house" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="473">
+                  <h3 data-id="474" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Roofing</h3>
+                  <p data-id="475" class="text-ink/60 text-sm font-body leading-relaxed">Expert roofing installation and repair with long-lasting materials and superior workmanship.</p>
+                </div>
+              </div>
+              <ul data-id="476" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="477" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="478" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Asphalt shingle roofing</li>
+                <li data-id="479" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="480" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Metal roofing systems</li>
+                <li data-id="481" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="482" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Flat &amp; low-slope roofing</li>
+                <li data-id="483" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="484" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Roof repair &amp; patching</li>
+                <li data-id="485" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="486" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Gutters &amp; drainage</li>
+              </ul>
+              <div data-id="487"><button data-id="488" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="489" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="490" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="491" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="492" data-lucide="paintbrush" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="493">
+                  <h3 data-id="494" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Painting</h3>
+                  <p data-id="495" class="text-ink/60 text-sm font-body leading-relaxed">Professional interior and exterior painting with premium paints and meticulous preparation.</p>
+                </div>
+              </div>
+              <ul data-id="496" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="497" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="498" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Interior wall &amp; ceiling painting</li>
+                <li data-id="499" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="500" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Exterior house painting</li>
+                <li data-id="501" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="502" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Cabinet &amp; trim painting</li>
+                <li data-id="503" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="504" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Deck &amp; fence staining</li>
+                <li data-id="505" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="506" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Epoxy floor coatings</li>
+              </ul>
+              <div data-id="507"><button data-id="508" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="509" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="510" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="511" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="512" data-lucide="fence" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="513">
+                  <h3 data-id="514" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Fence</h3>
+                  <p data-id="515" class="text-ink/60 text-sm font-body leading-relaxed">Custom fence installation for privacy, security, and aesthetic appeal.</p>
+                </div>
+              </div>
+              <ul data-id="516" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="517" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="518" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Wood privacy fencing</li>
+                <li data-id="519" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="520" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Vinyl &amp; composite fencing</li>
+                <li data-id="521" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="522" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Ornamental iron &amp; aluminum</li>
+                <li data-id="523" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="524" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Chain-link fencing</li>
+                <li data-id="525" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="526" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Gate &amp; access installation</li>
+              </ul>
+              <div data-id="527"><button data-id="528" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+            <div data-id="529" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent flex flex-col">
+              <div data-id="530" class="flex items-start gap-4 md:gap-5 mb-4 md:mb-5">
+                <div data-id="531" class="w-12 h-12 md:w-14 md:h-14 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="532" data-lucide="tree-palm" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+                <div data-id="533">
+                  <h3 data-id="534" class="font-display text-lg md:text-xl font-bold text-ink mb-2">Decking</h3>
+                  <p data-id="535" class="text-ink/60 text-sm font-body leading-relaxed">Beautiful custom deck construction using premium materials built to last for decades.</p>
+                </div>
+              </div>
+              <ul data-id="536" class="space-y-2 mb-6 pl-4 flex-1">
+                <li data-id="537" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="538" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Composite decking systems</li>
+                <li data-id="539" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="540" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Pressure-treated wood decks</li>
+                <li data-id="541" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="542" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Multi-level deck design</li>
+                <li data-id="543" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="544" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Pergolas &amp; shade structures</li>
+                <li data-id="545" class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-id="546" data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>Deck repair &amp; refinishing</li>
+              </ul>
+              <div data-id="547"><button data-id="548" class="btn-gold px-6 py-2.5 rounded text-sm nav-to-contact cursor-pointer">Request a Quote</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Process -->
+      <section data-id="549" class="section-pad bg-white">
+        <div data-id="550" class="max-w-7xl mx-auto px-5 md:px-8">
+          <div data-id="551" class="text-center mb-12 md:mb-16">
+            <p data-id="552" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-3">How We Work</p>
+            <h2 data-id="553" class="font-display text-ink text-2xl sm:text-3xl md:text-4xl font-bold">Our Proven Process</h2>
+          </div>
+          <div data-id="554" class="relative">
+            <div data-id="555" class="hidden md:block absolute top-6 left-[10%] right-[10%] h-[3px] bg-gold-light z-0"></div>
+            <div data-id="556" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 md:gap-4 relative z-10">
+              <div data-id="557" class="text-center">
+                <div data-id="558" class="w-12 h-12 mx-auto bg-gold text-navy font-bold rounded-full flex items-center justify-center text-lg mb-3 md:mb-4 shadow-md relative z-10">1</div>
+                <h4 data-id="559" class="font-display text-sm font-semibold text-ink mb-1">Consultation &amp; Discovery</h4>
+                <p data-id="560" class="text-ink/50 text-xs font-body leading-relaxed">Understanding your vision, goals, and requirements.</p>
+              </div>
+              <div data-id="561" class="text-center">
+                <div data-id="562" class="w-12 h-12 mx-auto bg-gold text-navy font-bold rounded-full flex items-center justify-center text-lg mb-3 md:mb-4 shadow-md relative z-10">2</div>
+                <h4 data-id="563" class="font-display text-sm font-semibold text-ink mb-1">Design &amp; Planning</h4>
+                <p data-id="564" class="text-ink/50 text-xs font-body leading-relaxed">Creating detailed plans and engineering solutions.</p>
+              </div>
+              <div data-id="565" class="text-center">
+                <div data-id="566" class="w-12 h-12 mx-auto bg-gold text-navy font-bold rounded-full flex items-center justify-center text-lg mb-3 md:mb-4 shadow-md relative z-10">3</div>
+                <h4 data-id="567" class="font-display text-sm font-semibold text-ink mb-1">Permitting &amp; Pre-Con</h4>
+                <p data-id="568" class="text-ink/50 text-xs font-body leading-relaxed">Securing permits and finalizing pre-construction.</p>
+              </div>
+              <div data-id="569" class="text-center">
+                <div data-id="570" class="w-12 h-12 mx-auto bg-gold text-navy font-bold rounded-full flex items-center justify-center text-lg mb-3 md:mb-4 shadow-md relative z-10">4</div>
+                <h4 data-id="571" class="font-display text-sm font-semibold text-ink mb-1">Construction &amp; Build</h4>
+                <p data-id="572" class="text-ink/50 text-xs font-body leading-relaxed">Executing with precision, safety, and quality.</p>
+              </div>
+              <div data-id="573" class="text-center sm:col-span-2 md:col-span-1 sm:max-w-[50%] sm:mx-auto md:max-w-none">
+                <div data-id="574" class="w-12 h-12 mx-auto bg-gold text-navy font-bold rounded-full flex items-center justify-center text-lg mb-3 md:mb-4 shadow-md relative z-10">5</div>
+                <h4 data-id="575" class="font-display text-sm font-semibold text-ink mb-1">Handover &amp; Warranty</h4>
+                <p data-id="576" class="text-ink/50 text-xs font-body leading-relaxed">Delivering your project with 5-year warranty.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Certifications -->
+      <section data-id="577" class="py-12 md:py-16 bg-navy">
+        <div data-id="578" class="max-w-7xl mx-auto px-5 md:px-8">
+          <p data-id="579" class="text-center text-white font-display text-lg md:text-xl font-semibold mb-8 md:mb-10">Licensed, Bonded &amp; Certified</p>
+          <div data-id="580" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6 justify-items-center">
+            <div data-id="581" class="flex items-center gap-2 text-gold/70"><i data-id="582" data-lucide="badge-check" class="w-5 h-5 flex-shrink-0"></i><span data-id="583" class="text-xs md:text-sm font-body">WA General Contractor</span></div>
+            <div data-id="584" class="flex items-center gap-2 text-gold/70"><i data-id="585" data-lucide="leaf" class="w-5 h-5 flex-shrink-0"></i><span data-id="586" class="text-xs md:text-sm font-body">LEED Certified Builder</span></div>
+            <div data-id="587" class="flex items-center gap-2 text-gold/70"><i data-id="588" data-lucide="shield-check" class="w-5 h-5 flex-shrink-0"></i><span data-id="589" class="text-xs md:text-sm font-body">OSHA Compliance</span></div>
+            <div data-id="590" class="flex items-center gap-2 text-gold/70"><i data-id="591" data-lucide="users" class="w-5 h-5 flex-shrink-0"></i><span data-id="592" class="text-xs md:text-sm font-body">AGC Member</span></div>
+            <div data-id="593" class="flex items-center gap-2 text-gold/70 col-span-2 sm:col-span-1"><i data-id="594" data-lucide="star" class="w-5 h-5 flex-shrink-0"></i><span data-id="595" class="text-xs md:text-sm font-body">BBB A+ Rating</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== PROJECTS ==================== -->
+    <div data-id="596" id="page-projects" class="page-section">
+      <section data-id="597" class="hero-projects-bg py-20 md:py-28 lg:py-36 relative">
+        <div data-id="598" class="geo-grid">
+          <div data-id="599" class="line-h" style="top:35%"></div><div data-id="600" class="line-h" style="top:65%"></div>
+          <div data-id="601" class="line-v" style="left:25%"></div><div data-id="602" class="line-v" style="left:75%"></div>
+          <div data-id="603" class="diamond" style="width:90px;height:90px;top:25%;left:10%;border-color:rgba(201,168,76,0.1)"></div>
+        </div>
+        <div data-id="604" class="relative z-10 max-w-7xl mx-auto px-5 md:px-8 text-center">
+          <p data-id="605" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-4">Portfolio</p>
+          <h1 data-id="606" class="font-display text-white text-3xl md:text-4xl lg:text-5xl font-bold mb-4">Our Projects</h1>
+          <div data-id="607" class="text-white/40 text-sm font-body">Home <span data-id="608" class="mx-2">/</span> <span data-id="609" class="text-gold">Projects</span></div>
+        </div>
+      </section>
+
+      <section data-id="610" class="section-pad bg-cream">
+        <div data-id="611" class="max-w-7xl mx-auto px-5 md:px-8">
+          <div data-id="612" id="filter-tabs-c3d4" class="flex flex-wrap justify-center gap-2 md:gap-3 mb-10 md:mb-14">
+            <button data-id="613" class="filter-btn px-4 md:px-5 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-semibold border border-gold/30 active" data-filter="all">All</button>
+            <button data-id="614" class="filter-btn px-4 md:px-5 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-semibold border border-gold/30 bg-transparent text-ink" data-filter="commercial">Commercial</button>
+            <button data-id="615" class="filter-btn px-4 md:px-5 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-semibold border border-gold/30 bg-transparent text-ink" data-filter="residential">Residential</button>
+            <button data-id="616" class="filter-btn px-4 md:px-5 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-semibold border border-gold/30 bg-transparent text-ink" data-filter="industrial">Industrial</button>
+            <button data-id="617" class="filter-btn px-4 md:px-5 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-semibold border border-gold/30 bg-transparent text-ink" data-filter="design-build">Design-Build</button>
+          </div>
+
+          <div data-id="618" id="projects-grid-e5f6" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+
+            <!-- Project 0: Cascade Corporate Tower -->
+            <div data-id="619" class="project-card card-lift rounded-lg overflow-hidden bg-white border border-transparent" data-category="commercial">
+              <div data-id="620" class="css-thumb thumb-cascade">
+                <span data-id="621" class="thumb-badge bg-gold text-navy">Commercial</span>
+                <span data-id="622" class="thumb-title">Cascade Corporate Tower</span>
+                <span data-id="623" class="thumb-loc">Seattle, WA · 2024</span>
+                <div data-id="624" class="thumb-gold-line"></div>
+              </div>
+              <div data-id="625" class="p-5 md:p-6">
+                <h3 data-id="626" class="font-display text-base md:text-lg font-bold text-ink mb-1">Cascade Corporate Tower</h3>
+                <p data-id="627" class="text-ink/50 text-sm mb-2">Seattle, WA · 2024</p>
+                <p data-id="628" class="text-ink/60 text-sm leading-relaxed mb-4">42-story Class A office tower, 850,000 sqft, $420M value.</p>
+                <button data-id="629" class="text-gold text-sm font-semibold inline-flex items-center gap-1 cursor-pointer project-detail-btn" data-project="0">View Details <i data-id="630" data-lucide="arrow-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Project 1: Harborview Luxury Residences -->
+            <div data-id="631" class="project-card card-lift rounded-lg overflow-hidden bg-white border border-transparent" data-category="residential">
+              <div data-id="632" class="css-thumb thumb-harbor">
+                <span data-id="633" class="thumb-badge bg-navy text-white">Residential</span>
+                <span data-id="634" class="thumb-title">Harborview Luxury Residences</span>
+                <span data-id="635" class="thumb-loc">Bellevue, WA · 2023</span>
+                <div data-id="636" class="thumb-gold-line"></div>
+              </div>
+              <div data-id="637" class="p-5 md:p-6">
+                <h3 data-id="638" class="font-display text-base md:text-lg font-bold text-ink mb-1">Harborview Luxury Residences</h3>
+                <p data-id="639" class="text-ink/50 text-sm mb-2">Bellevue, WA · 2023</p>
+                <p data-id="640" class="text-ink/60 text-sm leading-relaxed mb-4">180-unit luxury waterfront development, $95M value.</p>
+                <button data-id="641" class="text-gold text-sm font-semibold inline-flex items-center gap-1 cursor-pointer project-detail-btn" data-project="1">View Details <i data-id="642" data-lucide="arrow-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Project 2: Pacific Industrial Park Phase II -->
+            <div data-id="643" class="project-card card-lift rounded-lg overflow-hidden bg-white border border-transparent" data-category="industrial">
+              <div data-id="644" class="css-thumb thumb-pacific">
+                <span data-id="645" class="thumb-badge bg-green-700 text-white">Industrial</span>
+                <span data-id="646" class="thumb-title">Pacific Industrial Park Phase II</span>
+                <span data-id="647" class="thumb-loc">Tacoma, WA · 2024</span>
+                <div data-id="648" class="thumb-gold-line"></div>
+              </div>
+              <div data-id="649" class="p-5 md:p-6">
+                <h3 data-id="650" class="font-display text-base md:text-lg font-bold text-ink mb-1">Pacific Industrial Park Phase II</h3>
+                <p data-id="651" class="text-ink/50 text-sm mb-2">Tacoma, WA · 2024</p>
+                <p data-id="652" class="text-ink/60 text-sm leading-relaxed mb-4">500,000 sqft distribution center, tilt-up construction.</p>
+                <button data-id="653" class="text-gold text-sm font-semibold inline-flex items-center gap-1 cursor-pointer project-detail-btn" data-project="2">View Details <i data-id="654" data-lucide="arrow-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Project 3: Summit Medical Center -->
+            <div data-id="655" class="project-card card-lift rounded-lg overflow-hidden bg-white border border-transparent" data-category="commercial">
+              <div data-id="656" class="css-thumb thumb-summit">
+                <span data-id="657" class="thumb-badge bg-gold text-navy">Commercial</span>
+                <span data-id="658" class="thumb-title">Summit Medical Center</span>
+                <span data-id="659" class="thumb-loc">Kirkland, WA · 2023</span>
+                <div data-id="660" class="thumb-gold-line"></div>
+              </div>
+              <div data-id="661" class="p-5 md:p-6">
+                <h3 data-id="662" class="font-display text-base md:text-lg font-bold text-ink mb-1">Summit Medical Center</h3>
+                <p data-id="663" class="text-ink/50 text-sm mb-2">Kirkland, WA · 2023</p>
+                <p data-id="664" class="text-ink/60 text-sm leading-relaxed mb-4">120,000 sqft medical office, LEED Gold certified.</p>
+                <button data-id="665" class="text-gold text-sm font-semibold inline-flex items-center gap-1 cursor-pointer project-detail-btn" data-project="3">View Details <i data-id="666" data-lucide="arrow-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Project 4: Northgate Mixed-Use Development -->
+            <div data-id="667" class="project-card card-lift rounded-lg overflow-hidden bg-white border border-transparent" data-category="design-build">
+              <div data-id="668" class="css-thumb thumb-northgate">
+                <span data-id="669" class="thumb-badge bg-purple-700 text-white">Design-Build</span>
+                <span data-id="670" class="thumb-title">Northgate Mixed-Use Development</span>
+                <span data-id="671" class="thumb-loc">Seattle, WA · 2022</span>
+                <div data-id="672" class="thumb-gold-line"></div>
+              </div>
+              <div data-id="673" class="p-5 md:p-6">
+                <h3 data-id="674" class="font-display text-base md:text-lg font-bold text-ink mb-1">Northgate Mixed-Use Development</h3>
+                <p data-id="675" class="text-ink/50 text-sm mb-2">Seattle, WA · 2022</p>
+                <p data-id="676" class="text-ink/60 text-sm leading-relaxed mb-4">12-story mixed-use, 200 residential units + retail.</p>
+                <button data-id="677" class="text-gold text-sm font-semibold inline-flex items-center gap-1 cursor-pointer project-detail-btn" data-project="4">View Details <i data-id="678" data-lucide="arrow-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Project 5: Puget Sound Logistics Hub -->
+            <div data-id="679" class="project-card card-lift rounded-lg overflow-hidden bg-white border border-transparent" data-category="industrial">
+              <div data-id="680" class="css-thumb thumb-puget">
+                <span data-id="681" class="thumb-badge bg-green-700 text-white">Industrial</span>
+                <span data-id="682" class="thumb-title">Puget Sound Logistics Hub</span>
+                <span data-id="683" class="thumb-loc">Auburn, WA · 2024</span>
+                <div data-id="684" class="thumb-gold-line"></div>
+              </div>
+              <div data-id="685" class="p-5 md:p-6">
+                <h3 data-id="686" class="font-display text-base md:text-lg font-bold text-ink mb-1">Puget Sound Logistics Hub</h3>
+                <p data-id="687" class="text-ink/50 text-sm mb-2">Auburn, WA · 2024</p>
+                <p data-id="688" class="text-ink/60 text-sm leading-relaxed mb-4">350,000 sqft Class A warehouse, cross-dock design.</p>
+                <button data-id="689" class="text-gold text-sm font-semibold inline-flex items-center gap-1 cursor-pointer project-detail-btn" data-project="5">View Details <i data-id="690" data-lucide="arrow-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Project 6: Cascade Heights Residences -->
+            <div data-id="691" class="project-card card-lift rounded-lg overflow-hidden bg-white border border-transparent" data-category="residential">
+              <div data-id="692" class="css-thumb thumb-heights">
+                <span data-id="693" class="thumb-badge bg-navy text-white">Residential</span>
+                <span data-id="694" class="thumb-title">Cascade Heights Residences</span>
+                <span data-id="695" class="thumb-loc">Redmond, WA · 2023</span>
+                <div data-id="696" class="thumb-gold-line"></div>
+              </div>
+              <div data-id="697" class="p-5 md:p-6">
+                <h3 data-id="698" class="font-display text-base md:text-lg font-bold text-ink mb-1">Cascade Heights Residences</h3>
+                <p data-id="699" class="text-ink/50 text-sm mb-2">Redmond, WA · 2023</p>
+                <p data-id="700" class="text-ink/60 text-sm leading-relaxed mb-4">85-unit luxury apartment complex with amenity deck.</p>
+                <button data-id="701" class="text-gold text-sm font-semibold inline-flex items-center gap-1 cursor-pointer project-detail-btn" data-project="6">View Details <i data-id="702" data-lucide="arrow-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Project 7: Emerald City Convention Annex -->
+            <div data-id="703" class="project-card card-lift rounded-lg overflow-hidden bg-white border border-transparent" data-category="commercial">
+              <div data-id="704" class="css-thumb thumb-emerald">
+                <span data-id="705" class="thumb-badge bg-gold text-navy">Commercial</span>
+                <span data-id="706" class="thumb-title">Emerald City Convention Annex</span>
+                <span data-id="707" class="thumb-loc">Seattle, WA · 2022</span>
+                <div data-id="708" class="thumb-gold-line"></div>
+              </div>
+              <div data-id="709" class="p-5 md:p-6">
+                <h3 data-id="710" class="font-display text-base md:text-lg font-bold text-ink mb-1">Emerald City Convention Annex</h3>
+                <p data-id="711" class="text-ink/50 text-sm mb-2">Seattle, WA · 2022</p>
+                <p data-id="712" class="text-ink/60 text-sm leading-relaxed mb-4">80,000 sqft convention expansion, seismic upgrade.</p>
+                <button data-id="713" class="text-gold text-sm font-semibold inline-flex items-center gap-1 cursor-pointer project-detail-btn" data-project="7">View Details <i data-id="714" data-lucide="arrow-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Project 8: Olympic Peninsula Manufacturing -->
+            <div data-id="715" class="project-card card-lift rounded-lg overflow-hidden bg-white border border-transparent" data-category="industrial">
+              <div data-id="716" class="css-thumb thumb-olympic">
+                <span data-id="717" class="thumb-badge bg-green-700 text-white">Industrial</span>
+                <span data-id="718" class="thumb-title">Olympic Peninsula Manufacturing</span>
+                <span data-id="719" class="thumb-loc">Bremerton, WA · 2024</span>
+                <div data-id="720" class="thumb-gold-line"></div>
+              </div>
+              <div data-id="721" class="p-5 md:p-6">
+                <h3 data-id="722" class="font-display text-base md:text-lg font-bold text-ink mb-1">Olympic Peninsula Manufacturing</h3>
+                <p data-id="723" class="text-ink/50 text-sm mb-2">Bremerton, WA · 2024</p>
+                <p data-id="724" class="text-ink/60 text-sm leading-relaxed mb-4">200,000 sqft advanced manufacturing facility.</p>
+                <button data-id="725" class="text-gold text-sm font-semibold inline-flex items-center gap-1 cursor-pointer project-detail-btn" data-project="8">View Details <i data-id="726" data-lucide="arrow-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== ABOUT ==================== -->
+    <div data-id="727" id="page-about" class="page-section">
+      <section data-id="728" class="hero-about-bg py-20 md:py-28 lg:py-36 relative">
+        <div data-id="729" class="geo-grid">
+          <div data-id="730" class="line-h" style="top:40%"></div><div data-id="731" class="line-v" style="left:30%"></div>
+          <div data-id="732" class="diamond" style="width:70px;height:70px;top:30%;right:20%;border-color:rgba(201,168,76,0.1)"></div>
+        </div>
+        <div data-id="733" class="relative z-10 max-w-7xl mx-auto px-5 md:px-8 text-center">
+          <p data-id="734" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-4">Our Story</p>
+          <h1 data-id="735" class="font-display text-white text-3xl md:text-4xl lg:text-5xl font-bold mb-4">About Vision Pro Construction</h1>
+          <div data-id="736" class="text-white/40 text-sm font-body">Home <span data-id="737" class="mx-2">/</span> <span data-id="738" class="text-gold">About</span></div>
+        </div>
+      </section>
+
+      <section data-id="739" class="section-pad bg-cream">
+        <div data-id="740" class="max-w-7xl mx-auto px-5 md:px-8">
+          <div data-id="741" class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
+            <div data-id="742">
+              <p data-id="743" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-4">Est. 2001</p>
+              <h2 data-id="744" class="font-display text-ink text-2xl sm:text-3xl md:text-4xl font-bold mb-5 md:mb-6">Building Excellence for Over Two Decades</h2>
+              <div data-id="745" class="border-l-4 border-gold pl-5 md:pl-6 space-y-4">
+                <p data-id="746" class="text-ink/70 font-body text-sm md:text-base leading-relaxed">Founded in 2001, Vision Pro Construction has grown from a small residential contractor to one of the Pacific Northwest's most respected general contractors.</p>
+                <p data-id="747" class="text-ink/70 font-body text-sm md:text-base leading-relaxed">With 25 years of uncompromising quality, safety, and client service, we've built a portfolio that spans commercial towers, luxury residences, industrial facilities, and landmark civic projects.</p>
+                <p data-id="748" class="text-ink/70 font-body text-sm md:text-base leading-relaxed">Our success is built on a simple foundation: treat every project as if our name is on the building — because it is.</p>
+              </div>
+            </div>
+            <div data-id="749" class="relative">
+              <div data-id="750" class="bg-navy rounded-lg p-6 md:p-8 lg:p-12 relative overflow-hidden">
+                <div data-id="751" class="absolute top-0 right-0 w-32 h-32 border border-gold/10" style="transform:rotate(45deg);translate:30% -30%;"></div>
+                <div data-id="752" class="absolute bottom-0 left-0 w-24 h-24 border border-gold/10" style="transform:rotate(45deg);translate:-30% 30%;"></div>
+                <div data-id="753" class="space-y-5 md:space-y-6 relative z-10">
+                  <div data-id="754" class="flex items-center gap-3 md:gap-4"><div data-id="755" class="w-3 h-3 rounded-full bg-gold flex-shrink-0"></div><div data-id="756" class="flex items-baseline gap-2 md:gap-3 flex-wrap"><span data-id="757" class="text-gold font-display font-bold text-lg">2001</span><span data-id="758" class="text-white/60 font-body text-sm">Founded in Seattle, WA</span></div></div>
+                  <div data-id="759" class="flex items-center gap-3 md:gap-4"><div data-id="760" class="w-3 h-3 rounded-full bg-gold/70 flex-shrink-0"></div><div data-id="761" class="flex items-baseline gap-2 md:gap-3 flex-wrap"><span data-id="762" class="text-gold font-display font-bold text-lg">2008</span><span data-id="763" class="text-white/60 font-body text-sm">First $50M+ commercial project</span></div></div>
+                  <div data-id="764" class="flex items-center gap-3 md:gap-4"><div data-id="765" class="w-3 h-3 rounded-full bg-gold/70 flex-shrink-0"></div><div data-id="766" class="flex items-baseline gap-2 md:gap-3 flex-wrap"><span data-id="767" class="text-gold font-display font-bold text-lg">2014</span><span data-id="768" class="text-white/60 font-body text-sm">LEED Certified Builder status</span></div></div>
+                  <div data-id="769" class="flex items-center gap-3 md:gap-4"><div data-id="770" class="w-3 h-3 rounded-full bg-gold/70 flex-shrink-0"></div><div data-id="771" class="flex items-baseline gap-2 md:gap-3 flex-wrap"><span data-id="772" class="text-gold font-display font-bold text-lg">2019</span><span data-id="773" class="text-white/60 font-body text-sm">$1B cumulative project value</span></div></div>
+                  <div data-id="774" class="flex items-center gap-3 md:gap-4"><div data-id="775" class="w-3 h-3 rounded-full bg-gold flex-shrink-0"></div><div data-id="776" class="flex items-baseline gap-2 md:gap-3 flex-wrap"><span data-id="777" class="text-gold font-display font-bold text-lg">2024</span><span data-id="778" class="text-white/60 font-body text-sm">500+ projects, $2B+ delivered</span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-id="779" class="section-pad bg-navy">
+        <div data-id="780" class="max-w-7xl mx-auto px-5 md:px-8">
+          <div data-id="781" class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            <div data-id="782" class="bg-navy-light/50 border border-gold/10 rounded-lg p-6 md:p-8 text-center">
+              <div data-id="783" class="w-12 h-12 md:w-14 md:h-14 mx-auto mb-4 md:mb-5 rounded-full bg-gold/10 flex items-center justify-center"><i data-id="784" data-lucide="trophy" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+              <h3 data-id="785" class="font-display text-gold text-lg md:text-xl font-bold mb-3 md:mb-4">Our Mission</h3>
+              <p data-id="786" class="text-white/60 text-sm font-body leading-relaxed">To deliver exceptional construction outcomes through innovation, integrity, and unwavering commitment to quality.</p>
+            </div>
+            <div data-id="787" class="bg-navy-light/50 border border-gold/10 rounded-lg p-6 md:p-8 text-center">
+              <div data-id="788" class="w-12 h-12 md:w-14 md:h-14 mx-auto mb-4 md:mb-5 rounded-full bg-gold/10 flex items-center justify-center"><i data-id="789" data-lucide="eye" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+              <h3 data-id="790" class="font-display text-gold text-lg md:text-xl font-bold mb-3 md:mb-4">Our Vision</h3>
+              <p data-id="791" class="text-white/60 text-sm font-body leading-relaxed">To be the Pacific Northwest's most trusted construction partner, building landmarks that define communities.</p>
+            </div>
+            <div data-id="792" class="bg-navy-light/50 border border-gold/10 rounded-lg p-6 md:p-8 text-center">
+              <div data-id="793" class="w-12 h-12 md:w-14 md:h-14 mx-auto mb-4 md:mb-5 rounded-full bg-gold/10 flex items-center justify-center"><i data-id="794" data-lucide="gem" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+              <h3 data-id="795" class="font-display text-gold text-lg md:text-xl font-bold mb-3 md:mb-4">Our Values</h3>
+              <p data-id="796" class="text-white/60 text-sm font-body leading-relaxed">Safety. Quality. Integrity. Innovation. Community. — The pillars that guide every decision we make.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-id="797" class="section-pad bg-cream">
+        <div data-id="798" class="max-w-7xl mx-auto px-5 md:px-8">
+          <div data-id="799" class="text-center mb-10 md:mb-14">
+            <p data-id="800" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-3">Our Team</p>
+            <h2 data-id="801" class="font-display text-ink text-2xl sm:text-3xl md:text-4xl font-bold">Meet Our Leadership</h2>
+          </div>
+          <div data-id="802" class="grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+            <div data-id="803" class="text-center">
+              <div data-id="804" class="w-20 h-20 md:w-24 md:h-24 mx-auto mb-4 md:mb-5 rounded-full bg-navy flex items-center justify-center"><span data-id="805" class="text-gold font-display text-xl md:text-2xl font-bold">MV</span></div>
+              <h3 data-id="806" class="font-display text-sm md:text-base lg:text-lg font-bold text-ink">Michael Vance</h3>
+              <p data-id="807" class="text-gold text-xs md:text-sm font-semibold mb-2">CEO &amp; Founder</p>
+              <p data-id="808" class="text-ink/50 text-xs md:text-sm font-body leading-relaxed">25 years in commercial construction, former project director at Turner Construction.</p>
+            </div>
+            <div data-id="809" class="text-center">
+              <div data-id="810" class="w-20 h-20 md:w-24 md:h-24 mx-auto mb-4 md:mb-5 rounded-full bg-navy flex items-center justify-center"><span data-id="811" class="text-gold font-display text-xl md:text-2xl font-bold">SP</span></div>
+              <h3 data-id="812" class="font-display text-sm md:text-base lg:text-lg font-bold text-ink">Sarah Park</h3>
+              <p data-id="813" class="text-gold text-xs md:text-sm font-semibold mb-2">President &amp; COO</p>
+              <p data-id="814" class="text-ink/50 text-xs md:text-sm font-body leading-relaxed">Operations expert, MBA Wharton, 18 years in construction management.</p>
+            </div>
+            <div data-id="815" class="text-center">
+              <div data-id="816" class="w-20 h-20 md:w-24 md:h-24 mx-auto mb-4 md:mb-5 rounded-full bg-navy flex items-center justify-center"><span data-id="817" class="text-gold font-display text-xl md:text-2xl font-bold">RH</span></div>
+              <h3 data-id="818" class="font-display text-sm md:text-base lg:text-lg font-bold text-ink">Robert Haines</h3>
+              <p data-id="819" class="text-gold text-xs md:text-sm font-semibold mb-2">Chief Estimator</p>
+              <p data-id="820" class="text-ink/50 text-xs md:text-sm font-body leading-relaxed">20+ years estimating, specialty in large commercial and industrial projects.</p>
+            </div>
+            <div data-id="821" class="text-center">
+              <div data-id="822" class="w-20 h-20 md:w-24 md:h-24 mx-auto mb-4 md:mb-5 rounded-full bg-navy flex items-center justify-center"><span data-id="823" class="text-gold font-display text-xl md:text-2xl font-bold">AT</span></div>
+              <h3 data-id="824" class="font-display text-sm md:text-base lg:text-lg font-bold text-ink">Amanda Torres</h3>
+              <p data-id="825" class="text-gold text-xs md:text-sm font-semibold mb-2">VP Sustainability</p>
+              <p data-id="826" class="text-ink/50 text-xs md:text-sm font-body leading-relaxed">LEED AP, champion of green building and sustainable practices.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-id="827" class="py-12 md:py-16 bg-navy">
+        <div data-id="828" class="max-w-7xl mx-auto px-5 md:px-8 grid grid-cols-2 md:grid-cols-4 gap-y-6 gap-x-4 md:gap-8 text-center">
+          <div data-id="829"><div data-id="830" class="stat-number text-gold font-display text-3xl md:text-4xl lg:text-5xl font-bold" data-target="25">0</div><div data-id="831" class="text-white/50 text-sm font-body mt-2">Years</div></div>
+          <div data-id="832"><div data-id="833" class="stat-number text-gold font-display text-3xl md:text-4xl lg:text-5xl font-bold" data-target="500">0</div><div data-id="834" class="text-white/50 text-sm font-body mt-2">Projects</div></div>
+          <div data-id="835"><div data-id="836" class="stat-number text-gold font-display text-3xl md:text-4xl lg:text-5xl font-bold" data-target="2" data-prefix="$" data-suffix="B+">0</div><div data-id="837" class="text-white/50 text-sm font-body mt-2">Value Delivered</div></div>
+          <div data-id="838"><div data-id="839" class="stat-number text-gold font-display text-3xl md:text-4xl lg:text-5xl font-bold" data-target="150">0</div><div data-id="840" class="text-white/50 text-sm font-body mt-2">Team Members</div></div>
+        </div>
+      </section>
+
+      <section data-id="841" class="section-pad bg-white">
+        <div data-id="842" class="max-w-7xl mx-auto px-5 md:px-8">
+          <div data-id="843" class="text-center mb-10 md:mb-14">
+            <p data-id="844" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-3">Recognition</p>
+            <h2 data-id="845" class="font-display text-ink text-2xl sm:text-3xl md:text-4xl font-bold">Awards &amp; Recognition</h2>
+          </div>
+          <div data-id="846" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+            <div data-id="847" class="card-lift bg-cream rounded-lg p-5 md:p-6 text-center border border-transparent"><i data-id="848" data-lucide="star" class="w-7 h-7 md:w-8 md:h-8 text-gold mx-auto mb-3"></i><h4 data-id="849" class="font-display text-xs md:text-sm font-bold text-ink">AGC Excellence in Construction Award 2024</h4></div>
+            <div data-id="850" class="card-lift bg-cream rounded-lg p-5 md:p-6 text-center border border-transparent"><i data-id="851" data-lucide="star" class="w-7 h-7 md:w-8 md:h-8 text-gold mx-auto mb-3"></i><h4 data-id="852" class="font-display text-xs md:text-sm font-bold text-ink">ENR Top Northwest Contractors 2023 &amp; 2024</h4></div>
+            <div data-id="853" class="card-lift bg-cream rounded-lg p-5 md:p-6 text-center border border-transparent"><i data-id="854" data-lucide="star" class="w-7 h-7 md:w-8 md:h-8 text-gold mx-auto mb-3"></i><h4 data-id="855" class="font-display text-xs md:text-sm font-bold text-ink">Seattle Business Magazine Top 100 Companies 2023</h4></div>
+            <div data-id="856" class="card-lift bg-cream rounded-lg p-5 md:p-6 text-center border border-transparent"><i data-id="857" data-lucide="star" class="w-7 h-7 md:w-8 md:h-8 text-gold mx-auto mb-3"></i><h4 data-id="858" class="font-display text-xs md:text-sm font-bold text-ink">LEED Gold Certified Builder</h4></div>
+            <div data-id="859" class="card-lift bg-cream rounded-lg p-5 md:p-6 text-center border border-transparent"><i data-id="860" data-lucide="star" class="w-7 h-7 md:w-8 md:h-8 text-gold mx-auto mb-3"></i><h4 data-id="861" class="font-display text-xs md:text-sm font-bold text-ink">BBB Torch Award for Ethics 2022</h4></div>
+            <div data-id="862" class="card-lift bg-cream rounded-lg p-5 md:p-6 text-center border border-transparent"><i data-id="863" data-lucide="star" class="w-7 h-7 md:w-8 md:h-8 text-gold mx-auto mb-3"></i><h4 data-id="864" class="font-display text-xs md:text-sm font-bold text-ink">OSHA VPP Star Program Participant</h4></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-id="865" class="section-pad bg-cream">
+        <div data-id="866" class="max-w-7xl mx-auto px-5 md:px-8">
+          <div data-id="867" class="text-center mb-10 md:mb-14">
+            <p data-id="868" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-3">Community</p>
+            <h2 data-id="869" class="font-display text-ink text-2xl sm:text-3xl md:text-4xl font-bold">Giving Back to Our Communities</h2>
+          </div>
+          <div data-id="870" class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            <div data-id="871" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent text-center">
+              <div data-id="872" class="w-12 h-12 md:w-14 md:h-14 mx-auto mb-4 md:mb-5 bg-gold/10 rounded-lg flex items-center justify-center"><i data-id="873" data-lucide="heart-handshake" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+              <h3 data-id="874" class="font-display text-base md:text-lg font-bold text-ink mb-2">Habitat for Humanity</h3>
+              <p data-id="875" class="text-ink/60 text-sm font-body leading-relaxed">Partnering with Habitat for Humanity to build affordable housing for families across the Pacific Northwest.</p>
+            </div>
+            <div data-id="876" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent text-center">
+              <div data-id="877" class="w-12 h-12 md:w-14 md:h-14 mx-auto mb-4 md:mb-5 bg-gold/10 rounded-lg flex items-center justify-center"><i data-id="878" data-lucide="graduation-cap" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+              <h3 data-id="879" class="font-display text-base md:text-lg font-bold text-ink mb-2">STEM Education</h3>
+              <p data-id="880" class="text-ink/60 text-sm font-body leading-relaxed">Sponsoring STEM education programs and construction career pathways for underserved youth.</p>
+            </div>
+            <div data-id="881" class="card-lift bg-white rounded-lg p-6 md:p-8 border border-transparent text-center">
+              <div data-id="882" class="w-12 h-12 md:w-14 md:h-14 mx-auto mb-4 md:mb-5 bg-gold/10 rounded-lg flex items-center justify-center"><i data-id="883" data-lucide="shield" class="w-6 h-6 md:w-7 md:h-7 text-gold"></i></div>
+              <h3 data-id="884" class="font-display text-base md:text-lg font-bold text-ink mb-2">Veterans Employment</h3>
+              <p data-id="885" class="text-ink/60 text-sm font-body leading-relaxed">Dedicated program to recruit, train, and employ local veterans in skilled construction trades.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== CONTACT ==================== -->
+    <div data-id="886" id="page-contact" class="page-section">
+      <section data-id="887" class="hero-contact-bg py-20 md:py-28 lg:py-36 relative">
+        <div data-id="888" class="geo-grid">
+          <div data-id="889" class="line-h" style="top:45%"></div><div data-id="890" class="line-v" style="left:60%"></div>
+          <div data-id="891" class="diamond" style="width:80px;height:80px;bottom:20%;left:15%;border-color:rgba(201,168,76,0.1)"></div>
+        </div>
+        <div data-id="892" class="relative z-10 max-w-7xl mx-auto px-5 md:px-8 text-center">
+          <p data-id="893" class="text-gold font-body text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase mb-4">Get In Touch</p>
+          <h1 data-id="894" class="font-display text-white text-3xl md:text-4xl lg:text-5xl font-bold mb-4">Contact Us</h1>
+          <p data-id="895" class="text-white/60 font-body text-sm md:text-base">Let's build something great together.</p>
+        </div>
+      </section>
+
+      <section data-id="896" class="section-pad bg-cream">
+        <div data-id="897" class="max-w-7xl mx-auto px-5 md:px-8">
+          <div data-id="898" class="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-14">
+            <div data-id="899" class="lg:col-span-3">
+              <h2 data-id="900" class="font-display text-ink text-xl md:text-2xl font-bold mb-6 md:mb-8">Send Us a Message</h2>
+              <form data-id="901" id="contact-form-g7h8" class="space-y-4 md:space-y-5" novalidate>
+                <div data-id="902" class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
+                  <div data-id="903">
+                    <label data-id="904" class="block text-ink text-sm font-semibold mb-1.5">Full Name <span data-id="905" class="text-red-500">*</span></label>
+                    <input data-id="906" type="text" id="form-name-i9j0" class="w-full px-4 py-3 rounded border border-ink/15 bg-white text-base font-body focus:outline-none focus:border-gold transition" placeholder="John Smith" required />
+                    <p data-id="907" class="error-msg" id="err-name-k1l2">Please enter your full name.</p>
+                  </div>
+                  <div data-id="908">
+                    <label data-id="909" class="block text-ink text-sm font-semibold mb-1.5">Phone</label>
+                    <input data-id="910" type="tel" id="form-phone-s9t0" class="w-full px-4 py-3 rounded border border-ink/15 bg-white text-base font-body focus:outline-none focus:border-gold transition" placeholder="(206) 555-0000" />
+                  </div>
+                </div>
+                <div data-id="911">
+                  <label data-id="912" class="block text-ink text-sm font-semibold mb-1.5">Email <span data-id="913" class="text-red-500">*</span></label>
+                  <input data-id="914" type="email" id="form-email-o5p6" class="w-full px-4 py-3 rounded border border-ink/15 bg-white text-base font-body focus:outline-none focus:border-gold transition" placeholder="john@example.com" required />
+                  <p data-id="915" class="error-msg" id="err-email-q7r8">Please enter a valid email address.</p>
+                </div>
+                <div data-id="916">
+                  <label data-id="917" class="block text-ink text-sm font-semibold mb-1.5">Project Type</label>
+                  <select data-id="918" id="form-type-u1v2" class="w-full px-4 py-3 rounded border border-ink/15 bg-white text-base font-body focus:outline-none focus:border-gold transition">
+                    <option data-id="919" value="">Select type...</option>
+                    <option data-id="920">Commercial</option>
+                    <option data-id="921">Residential</option>
+                    <option data-id="922">Industrial</option>
+                    <option data-id="923">Design-Build</option>
+                    <option data-id="924">Other</option>
+                  </select>
+                </div>
+                <div data-id="925">
+                  <label data-id="926" class="block text-ink text-sm font-semibold mb-1.5">Project Description</label>
+                  <textarea data-id="927" id="form-desc-y5z6" class="w-full px-4 py-3 rounded border border-ink/15 bg-white text-base font-body focus:outline-none focus:border-gold transition h-32 resize-none" placeholder="Tell us about your project..."></textarea>
+                </div>
+                <div data-id="928">
+                  <label data-id="929" class="block text-ink text-sm font-semibold mb-1.5">How did you hear about us?</label>
+                  <select data-id="930" id="form-source-a7b8" class="w-full px-4 py-3 rounded border border-ink/15 bg-white text-base font-body focus:outline-none focus:border-gold transition">
+                    <option data-id="931" value="">Select...</option>
+                    <option data-id="932">Referral</option>
+                    <option data-id="933">Google Search</option>
+                    <option data-id="934">LinkedIn</option>
+                    <option data-id="935">Industry Event</option>
+                    <option data-id="936">Other</option>
+                  </select>
+                </div>
+                <p data-id="937" class="text-ink/40 text-xs">* Required fields</p>
+                <button data-id="938" type="submit" id="form-submit-c9d0" class="btn-gold px-8 py-3.5 rounded text-sm w-full sm:w-auto">Send Message</button>
+                <div data-id="939" id="form-success-e1f2" class="hidden bg-green-50 border border-green-200 rounded-lg p-5 text-green-800 font-body text-sm">
+                  <div data-id="940" class="flex items-center gap-2"><i data-id="941" data-lucide="circle-check" class="w-5 h-5 text-green-600"></i><strong data-id="942">Thank you!</strong></div>
+                  <p data-id="943" class="mt-1">A Vision Pro representative will contact you within 1 business day.</p>
+                </div>
+              </form>
+            </div>
+            <div data-id="944" class="lg:col-span-2">
+              <h2 data-id="945" class="font-display text-ink text-xl md:text-2xl font-bold mb-6 md:mb-8">Contact Information</h2>
+              <div data-id="946" class="bg-navy rounded-lg h-44 md:h-52 mb-6 md:mb-8 relative overflow-hidden flex items-center justify-center">
+                <div data-id="947" class="absolute inset-0 opacity-10" style="background-image: repeating-linear-gradient(0deg, transparent, transparent 20px, rgba(201,168,76,0.3) 20px, rgba(201,168,76,0.3) 21px), repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(201,168,76,0.3) 20px, rgba(201,168,76,0.3) 21px);"></div>
+                <div data-id="948" class="relative z-10 text-center px-4">
+                  <i data-id="949" data-lucide="map-pin" class="w-7 h-7 md:w-8 md:h-8 text-gold mx-auto mb-2"></i>
+                  <p data-id="950" class="text-white font-body text-sm font-semibold">1247 Industrial Blvd, Suite 300</p>
+                  <p data-id="951" class="text-white/60 font-body text-xs mt-1">Seattle, WA 98101</p>
+                </div>
+              </div>
+              <div data-id="952" class="space-y-4 md:space-y-5">
+                <div data-id="953" class="flex items-start gap-3 md:gap-4">
+                  <div data-id="954" class="w-10 h-10 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="955" data-lucide="phone" class="w-5 h-5 text-gold"></i></div>
+                  <div data-id="956"><p data-id="957" class="text-ink font-semibold text-sm">Phone</p><p data-id="958" class="text-ink/60 text-sm mt-0.5">(206) 555-0192</p></div>
+                </div>
+                <div data-id="959" class="flex items-start gap-3 md:gap-4">
+                  <div data-id="960" class="w-10 h-10 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="961" data-lucide="mail" class="w-5 h-5 text-gold"></i></div>
+                  <div data-id="962"><p data-id="963" class="text-ink font-semibold text-sm">Email</p><p data-id="964" class="text-ink/60 text-sm break-all mt-0.5">info@visionproconstruction.com</p></div>
+                </div>
+                <div data-id="965" class="flex items-start gap-3 md:gap-4">
+                  <div data-id="966" class="w-10 h-10 bg-gold/10 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="967" data-lucide="clock" class="w-5 h-5 text-gold"></i></div>
+                  <div data-id="968"><p data-id="969" class="text-ink font-semibold text-sm">Office Hours</p><p data-id="970" class="text-ink/60 text-sm mt-0.5">Mon–Fri 7:00 AM – 5:30 PM PT</p></div>
+                </div>
+                <div data-id="971" class="flex items-start gap-3 md:gap-4">
+                  <div data-id="972" class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0"><i data-id="973" data-lucide="siren" class="w-5 h-5 text-red-600"></i></div>
+                  <div data-id="974"><p data-id="975" class="text-ink font-semibold text-sm">Emergency Line</p><p data-id="976" class="text-ink/60 text-sm mt-0.5">(206) 555-0911 <span data-id="977" class="text-xs">(Active projects only)</span></p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-id="978" class="py-12 md:py-16 bg-white">
+        <div data-id="979" class="max-w-7xl mx-auto px-5 md:px-8">
+          <div data-id="980" class="text-center mb-8 md:mb-10">
+            <h2 data-id="981" class="font-display text-ink text-xl md:text-2xl font-bold">Our Offices</h2>
+          </div>
+          <div data-id="982" class="grid grid-cols-1 sm:grid-cols-3 gap-5 md:gap-6">
+            <div data-id="983" class="card-lift bg-cream rounded-lg p-5 md:p-6 border border-transparent text-center">
+              <div data-id="984" class="w-10 h-10 md:w-12 md:h-12 mx-auto mb-3 md:mb-4 bg-gold/10 rounded-full flex items-center justify-center"><i data-id="985" data-lucide="building" class="w-5 h-5 md:w-6 md:h-6 text-gold"></i></div>
+              <h3 data-id="986" class="font-display text-sm md:text-base font-bold text-ink mb-1">Seattle HQ</h3>
+              <p data-id="987" class="text-ink/50 text-xs md:text-sm font-body">1247 Industrial Blvd, Suite 300<br data-id="988">Seattle, WA 98101</p>
+            </div>
+            <div data-id="989" class="card-lift bg-cream rounded-lg p-5 md:p-6 border border-transparent text-center">
+              <div data-id="990" class="w-10 h-10 md:w-12 md:h-12 mx-auto mb-3 md:mb-4 bg-gold/10 rounded-full flex items-center justify-center"><i data-id="991" data-lucide="building" class="w-5 h-5 md:w-6 md:h-6 text-gold"></i></div>
+              <h3 data-id="992" class="font-display text-sm md:text-base font-bold text-ink mb-1">Bellevue Office</h3>
+              <p data-id="993" class="text-ink/50 text-xs md:text-sm font-body">3400 Eastside Dr, Suite 150<br data-id="994">Bellevue, WA 98004</p>
+            </div>
+            <div data-id="995" class="card-lift bg-cream rounded-lg p-5 md:p-6 border border-transparent text-center">
+              <div data-id="996" class="w-10 h-10 md:w-12 md:h-12 mx-auto mb-3 md:mb-4 bg-gold/10 rounded-full flex items-center justify-center"><i data-id="997" data-lucide="building" class="w-5 h-5 md:w-6 md:h-6 text-gold"></i></div>
+              <h3 data-id="998" class="font-display text-sm md:text-base font-bold text-ink mb-1">Tacoma Office</h3>
+              <p data-id="999" class="text-ink/50 text-xs md:text-sm font-body">8900 Commerce St<br data-id="1000">Tacoma, WA 98402</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-id="1001" class="py-12 md:py-16 bg-navy">
+        <div data-id="1002" class="max-w-4xl mx-auto px-5 md:px-8 text-center">
+          <h2 data-id="1003" class="font-display text-white text-xl sm:text-2xl md:text-3xl font-bold mb-5 md:mb-6">Ready to Start Your Project?</h2>
+          <div data-id="1004" class="flex flex-col sm:flex-row justify-center gap-3 md:gap-4">
+            <a data-id="1005" class="btn-gold px-6 md:px-8 py-3 md:py-3.5 rounded text-sm inline-flex items-center justify-center gap-2 cursor-pointer"><i data-id="1006" data-lucide="phone" class="w-4 h-4"></i> Call Us: (206) 555-0192</a>
+            <button data-id="1007" id="email-cta-btn-g3h4" class="btn-outline px-6 md:px-8 py-3 md:py-3.5 rounded text-sm inline-flex items-center justify-center gap-2 cursor-pointer"><i data-id="1008" data-lucide="mail" class="w-4 h-4"></i> Email Us</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer data-id="1009" id="site-footer-i5j6" class="bg-navy border-t-4 border-gold">
+    <div data-id="1010" class="max-w-7xl mx-auto px-5 md:px-8 py-10 md:py-14">
+      <div data-id="1011" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+        <div data-id="1012">
+          <div data-id="1013" class="flex items-center gap-3 mb-4">
+            <div data-id="1014" class="logo-mono">VP</div>
+            <div data-id="1015">
+              <div data-id="1016" class="text-white font-display font-bold text-base tracking-wider leading-tight">VISION PRO</div>
+              <div data-id="1017" class="text-gold-light font-body text-[10px] font-semibold tracking-[0.25em] uppercase leading-tight">Construction</div>
+            </div>
+          </div>
+          <p data-id="1018" class="text-white/40 text-sm font-body mb-5 md:mb-6 leading-relaxed">Building Tomorrow's Legacy</p>
+          <div data-id="1019" class="flex gap-3">
+            <a data-id="1020" class="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/50 hover:border-gold hover:text-gold transition cursor-pointer"><i data-id="1021" data-lucide="linkedin" class="w-4 h-4"></i></a>
+            <a data-id="1022" class="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/50 hover:border-gold hover:text-gold transition cursor-pointer"><i data-id="1023" data-lucide="facebook" class="w-4 h-4"></i></a>
+            <a data-id="1024" class="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/50 hover:border-gold hover:text-gold transition cursor-pointer"><i data-id="1025" data-lucide="instagram" class="w-4 h-4"></i></a>
+          </div>
+        </div>
+        <div data-id="1026">
+          <h4 data-id="1027" class="text-white font-display font-semibold text-base mb-4 md:mb-5">Quick Links</h4>
+          <ul data-id="1028" class="space-y-2.5">
+            <li data-id="1029"><a data-id="1030" class="text-white/50 text-sm font-body hover:text-gold transition cursor-pointer footer-nav" data-page="home">Home</a></li>
+            <li data-id="1031"><a data-id="1032" class="text-white/50 text-sm font-body hover:text-gold transition cursor-pointer footer-nav" data-page="services">Services</a></li>
+            <li data-id="1033"><a data-id="1034" class="text-white/50 text-sm font-body hover:text-gold transition cursor-pointer footer-nav" data-page="projects">Projects</a></li>
+            <li data-id="1035"><a data-id="1036" class="text-white/50 text-sm font-body hover:text-gold transition cursor-pointer footer-nav" data-page="about">About</a></li>
+            <li data-id="1037"><a data-id="1038" class="text-white/50 text-sm font-body hover:text-gold transition cursor-pointer footer-nav" data-page="contact">Contact</a></li>
+            <li data-id="1039"><a data-id="1040" class="text-white/50 text-sm font-body hover:text-gold transition cursor-pointer">Careers</a></li>
+          </ul>
+        </div>
+        <div data-id="1041">
+          <h4 data-id="1042" class="text-white font-display font-semibold text-base mb-4 md:mb-5">Contact Info</h4>
+          <ul data-id="1043" class="space-y-3">
+            <li data-id="1044" class="flex items-start gap-3 text-white/50 text-sm font-body"><i data-id="1045" data-lucide="map-pin" class="w-4 h-4 text-gold flex-shrink-0 mt-0.5"></i><span data-id="1046">1247 Industrial Blvd, Suite 300, Seattle, WA 98101</span></li>
+            <li data-id="1047" class="flex items-center gap-3 text-white/50 text-sm font-body"><i data-id="1048" data-lucide="phone" class="w-4 h-4 text-gold flex-shrink-0"></i><span data-id="1049">(206) 555-0192</span></li>
+            <li data-id="1050" class="flex items-center gap-3 text-white/50 text-sm font-body"><i data-id="1051" data-lucide="mail" class="w-4 h-4 text-gold flex-shrink-0"></i><span data-id="1052" class="break-all">info@visionproconstruction.com</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div data-id="1053" class="border-t border-white/10 py-4 md:py-5">
+      <div data-id="1054" class="max-w-7xl mx-auto px-5 md:px-8 flex flex-col md:flex-row items-center justify-between gap-2 md:gap-3 text-center md:text-left">
+        <p data-id="1055" class="text-white/30 text-xs font-body">&copy; 2026 Vision Pro Construction. All Rights Reserved. | Licensed &amp; Bonded | WA License #VISIONP123BC</p>
+        <p data-id="1056" class="text-white/30 text-xs font-body">Made by Copilot</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PROJECT MODAL -->
+  <div data-id="1057" id="project-modal-k7l8" class="modal-backdrop">
+    <div data-id="1058" class="modal-content p-0">
+      <div data-id="1059" id="modal-carousel-wrap" class="modal-carousel">
+        <div data-id="1060" class="carousel-slide active-carousel" data-slide-idx="0"><div data-id="1061" id="modal-slide-0" class="carousel-slide-bg modal-slide-theme"></div></div>
+        <div data-id="1062" class="carousel-slide" data-slide-idx="1"><div data-id="1063" id="modal-slide-1" class="carousel-slide-bg modal-slide-theme"></div></div>
+        <div data-id="1064" class="carousel-slide" data-slide-idx="2"><div data-id="1065" id="modal-slide-2" class="carousel-slide-bg modal-slide-theme"></div></div>
+        <button data-id="1066" id="modal-carousel-prev" class="carousel-arrow arrow-left"><i data-id="1067" data-lucide="chevron-left" class="w-5 h-5"></i></button>
+        <button data-id="1068" id="modal-carousel-next" class="carousel-arrow arrow-right"><i data-id="1069" data-lucide="chevron-right" class="w-5 h-5"></i></button>
+        <div data-id="1070" class="carousel-dots">
+          <button data-id="1071" class="carousel-dot dot-active" id="modal-dot-0" data-dot="0"></button>
+          <button data-id="1072" class="carousel-dot" id="modal-dot-1" data-dot="1"></button>
+          <button data-id="1073" class="carousel-dot" id="modal-dot-2" data-dot="2"></button>
+        </div>
+        <button data-id="1074" id="modal-close-o1p2" class="absolute top-3 right-3 md:top-4 md:right-4 w-9 h-9 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-white/40 transition cursor-pointer z-20"><i data-id="1075" data-lucide="x" class="w-5 h-5"></i></button>
+        <div data-id="1076" class="absolute bottom-3 left-5 md:bottom-4 md:left-6 z-20"><span data-id="1077" id="modal-cat-badge-q3r4" class="bg-gold text-navy text-xs font-bold px-3 py-1 rounded-full"></span></div>
+      </div>
+      <div data-id="1078" class="p-5 md:p-6 lg:p-8">
+        <h2 data-id="1079" id="modal-title-s5t6" class="font-display text-xl md:text-2xl font-bold text-ink mb-2"></h2>
+        <p data-id="1080" id="modal-location-u7v8" class="text-ink/50 text-sm mb-5 md:mb-6"></p>
+        <div data-id="1081" class="overflow-x-auto mb-5 md:mb-6">
+          <table data-id="1082" class="w-full text-sm">
+            <tbody data-id="1083" id="modal-stats-w9x0"></tbody>
+          </table>
+        </div>
+        <p data-id="1084" id="modal-desc-y1z2" class="text-ink/70 text-sm font-body leading-relaxed mb-5 md:mb-6"></p>
+        <div data-id="1085" id="modal-highlights-a3b4" class="mb-5 md:mb-6"></div>
+        <button data-id="1086" id="modal-contact-btn-c5d6" class="btn-gold px-6 py-2.5 rounded text-sm cursor-pointer nav-to-contact w-full sm:w-auto">Inquire About This Project</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    /* ===== Project Data ===== */
+    const projectsData = [
+      { name: 'Cascade Corporate Tower', cat: 'Commercial', loc: 'Seattle, WA', year: '2024', size: '850,000 sqft', value: '$420M', duration: '36 months', client: 'Pacific Ventures Group', delivery: 'CM at Risk', desc: 'A landmark 42-story Class A office tower in the heart of Seattle\'s downtown core. This LEED Gold certified tower features a double-skin curtain wall, sky gardens, and state-of-the-art tenant amenity floors.', highlights: ['42-story steel and glass structure', 'LEED Gold certified', 'Double-skin curtain wall system', 'Sky gardens on floors 20 and 35', '5-level underground parking'], thumbClass: 'thumb-cascade' },
+      { name: 'Harborview Luxury Residences', cat: 'Residential', loc: 'Bellevue, WA', year: '2023', size: '320,000 sqft', value: '$95M', duration: '24 months', client: 'Harborview Properties', delivery: 'Design-Build', desc: '180-unit luxury waterfront development featuring panoramic views, resort-style amenities, and sustainable design throughout.', highlights: ['180 luxury residential units', 'Waterfront location with marina access', 'Rooftop infinity pool and lounge', 'ENERGY STAR certified', 'Smart home integration'], thumbClass: 'thumb-harbor' },
+      { name: 'Pacific Industrial Park Phase II', cat: 'Industrial', loc: 'Tacoma, WA', year: '2024', size: '500,000 sqft', value: '$68M', duration: '18 months', client: 'NorthShore Industrial', delivery: 'Design-Bid-Build', desc: 'A massive 500,000 sqft distribution center featuring tilt-up concrete construction, cross-dock design, and 36-foot clear heights.', highlights: ['Tilt-up concrete construction', '36-foot clear heights', 'Cross-dock configuration', '200+ truck dock positions', 'LED lighting throughout'], thumbClass: 'thumb-pacific' },
+      { name: 'Summit Medical Center', cat: 'Commercial', loc: 'Kirkland, WA', year: '2023', size: '120,000 sqft', value: '$52M', duration: '20 months', client: 'Summit Health Systems', delivery: 'CM at Risk', desc: 'A state-of-the-art medical office building designed for patient comfort and operational efficiency, achieving LEED Gold certification.', highlights: ['LEED Gold certified', 'Advanced HVAC filtration', 'Patient-centered design', 'Underground parking', 'Telemedicine-ready infrastructure'], thumbClass: 'thumb-summit' },
+      { name: 'Northgate Mixed-Use Development', cat: 'Design-Build', loc: 'Seattle, WA', year: '2022', size: '280,000 sqft', value: '$78M', duration: '28 months', client: 'Cascade Development', delivery: 'Design-Build', desc: 'A vibrant 12-story mixed-use development featuring 200 residential units above ground-floor retail, connected to transit.', highlights: ['200 residential units', 'Ground-floor retail space', 'Transit-oriented development', 'Green roof systems', 'Structured parking garage'], thumbClass: 'thumb-northgate' },
+      { name: 'Puget Sound Logistics Hub', cat: 'Industrial', loc: 'Auburn, WA', year: '2024', size: '350,000 sqft', value: '$45M', duration: '14 months', client: 'Puget Sound Holdings', delivery: 'Design-Bid-Build', desc: 'A Class A warehouse and logistics facility featuring cross-dock design, automated sorting systems, and EV charging infrastructure.', highlights: ['Class A warehouse spec', 'Cross-dock design', 'Automated sorting systems', 'EV fleet charging stations', 'Solar-ready rooftop'], thumbClass: 'thumb-puget' },
+      { name: 'Cascade Heights Residences', cat: 'Residential', loc: 'Redmond, WA', year: '2023', size: '145,000 sqft', value: '$42M', duration: '22 months', client: 'Summit Realty', delivery: 'CM at Risk', desc: 'An 85-unit luxury apartment complex featuring an amenity deck with pool, fitness center, and co-working spaces.', highlights: ['85 luxury units', 'Rooftop amenity deck', 'Resort-style pool', '24/7 fitness center', 'Co-working lounge'], thumbClass: 'thumb-heights' },
+      { name: 'Emerald City Convention Annex', cat: 'Commercial', loc: 'Seattle, WA', year: '2022', size: '80,000 sqft', value: '$35M', duration: '16 months', client: 'City of Seattle', delivery: 'CM at Risk', desc: 'An 80,000 sqft expansion of an existing convention facility with comprehensive seismic upgrades and modern AV infrastructure.', highlights: ['Convention center expansion', 'Seismic retrofitting', 'State-of-the-art AV systems', 'Flexible ballroom spaces', 'Green building features'], thumbClass: 'thumb-emerald' },
+      { name: 'Olympic Peninsula Manufacturing', cat: 'Industrial', loc: 'Bremerton, WA', year: '2024', size: '200,000 sqft', value: '$55M', duration: '20 months', client: 'Pacific Manufacturing Co.', delivery: 'Design-Build', desc: 'A 200,000 sqft advanced manufacturing facility with clean room environments, heavy power, and specialized ventilation.', highlights: ['Advanced manufacturing spec', 'Clean room environments', 'Heavy power infrastructure', 'Specialized ventilation', 'Employee wellness center'], thumbClass: 'thumb-olympic' }
+    ];
+
+    /* Modal slide backgrounds per project (3 gradient variations each) */
+    const modalSlideStyles = [
+      [ // 0 - Cascade
+        'linear-gradient(135deg, #0A1628 0%, #1a4080 50%, #0d2a5f 100%)',
+        'linear-gradient(160deg, #0d2a5f 0%, #2a60a0 50%, #0A1628 100%)',
+        'linear-gradient(180deg, #1a4080 0%, #0A1628 60%, #132240 100%)'
+      ],
+      [ // 1 - Harborview
+        'linear-gradient(135deg, #0d3b4f 0%, #1a6b7a 50%, #0d4a5f 100%)',
+        'linear-gradient(160deg, #0d4a5f 0%, #2a8a9a 50%, #0d3b4f 100%)',
+        'linear-gradient(180deg, #1a6b7a 0%, #0d3b4f 60%, #0A1628 100%)'
+      ],
+      [ // 2 - Pacific
+        'linear-gradient(135deg, #1a1a2a 0%, #2d3748 50%, #1a2030 100%)',
+        'linear-gradient(160deg, #2d3748 0%, #4a5568 50%, #1a1a2a 100%)',
+        'linear-gradient(180deg, #1a2030 0%, #2d3748 60%, #1a1a2a 100%)'
+      ],
+      [ // 3 - Summit
+        'linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 50%, #1a4a7a 100%)',
+        'linear-gradient(160deg, #1a4a7a 0%, #3a8abf 50%, #1e3a5f 100%)',
+        'linear-gradient(180deg, #2d6a9f 0%, #1e3a5f 60%, #0A1628 100%)'
+      ],
+      [ // 4 - Northgate
+        'linear-gradient(135deg, #2d1b4f 0%, #4a2d80 50%, #301a5a 100%)',
+        'linear-gradient(160deg, #301a5a 0%, #6a4ab0 50%, #2d1b4f 100%)',
+        'linear-gradient(180deg, #4a2d80 0%, #2d1b4f 60%, #1a1030 100%)'
+      ],
+      [ // 5 - Puget
+        'linear-gradient(135deg, #1a2a1a 0%, #2d4a2d 50%, #1a3a1a 100%)',
+        'linear-gradient(160deg, #1a3a1a 0%, #4a6a4a 50%, #1a2a1a 100%)',
+        'linear-gradient(180deg, #2d4a2d 0%, #1a2a1a 60%, #0d1a0d 100%)'
+      ],
+      [ // 6 - Heights
+        'linear-gradient(135deg, #2a1f3d 0%, #4a3060 50%, #2d2040 100%)',
+        'linear-gradient(160deg, #2d2040 0%, #6a4a80 50%, #2a1f3d 100%)',
+        'linear-gradient(180deg, #4a3060 0%, #2a1f3d 60%, #1a1030 100%)'
+      ],
+      [ // 7 - Emerald
+        'linear-gradient(135deg, #0d3b2d 0%, #1a6b4f 50%, #0d4a3a 100%)',
+        'linear-gradient(160deg, #0d4a3a 0%, #2a8a6f 50%, #0d3b2d 100%)',
+        'linear-gradient(180deg, #1a6b4f 0%, #0d3b2d 60%, #0A1628 100%)'
+      ],
+      [ // 8 - Olympic
+        'linear-gradient(135deg, #2d1a0d 0%, #5c3a1a 50%, #3a2010 100%)',
+        'linear-gradient(160deg, #3a2010 0%, #7a4a2a 50%, #2d1a0d 100%)',
+        'linear-gradient(180deg, #5c3a1a 0%, #2d1a0d 60%, #1a1008 100%)'
+      ]
+    ];
+
+    /* ===== Modal Carousel State ===== */
+    let modalCarouselIdx = 0;
+    let currentModalProject = 0;
+
+    function goToModalSlide(idx) {
+      const wrap = document.getElementById('modal-carousel-wrap');
+      const slides = wrap.querySelectorAll('.carousel-slide');
+      const total = slides.length;
+      if (idx < 0) idx = total - 1;
+      if (idx >= total) idx = 0;
+      slides.forEach(s => s.classList.remove('active-carousel'));
+      slides[idx].classList.add('active-carousel');
+      for (let i = 0; i < 3; i++) {
+        const dot = document.getElementById('modal-dot-' + i);
+        if (dot) dot.classList.toggle('dot-active', i === idx);
+      }
+      modalCarouselIdx = idx;
+    }
+
+    document.getElementById('modal-carousel-prev').addEventListener('click', function(e) {
+      e.stopPropagation();
+      goToModalSlide(modalCarouselIdx - 1);
+    });
+    document.getElementById('modal-carousel-next').addEventListener('click', function(e) {
+      e.stopPropagation();
+      goToModalSlide(modalCarouselIdx + 1);
+    });
+    for (let i = 0; i < 3; i++) {
+      document.getElementById('modal-dot-' + i).addEventListener('click', function(e) {
+        e.stopPropagation();
+        goToModalSlide(parseInt(this.dataset.dot));
+      });
+    }
+
+    /* ===== Navigation ===== */
+    function navigateTo(page) {
+      document.querySelectorAll('.page-section').forEach(s => { s.classList.remove('active'); });
+      const target = document.getElementById('page-' + page);
+      if (target) {
+        setTimeout(() => { target.classList.add('active'); }, 30);
+      }
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      document.querySelectorAll('.nav-link[data-page="' + page + '"]').forEach(l => l.classList.add('active'));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.getElementById('mobile-menu-overlay-o5p6').classList.remove('open');
+      updateMainMargin();
+      setTimeout(() => lucide.createIcons(), 100);
+      setTimeout(observeStats, 200);
+    }
+
+    function updateMainMargin() {
+      const header = document.getElementById('site-header-h1k2');
+      const main = document.querySelector('main');
+      if (header && main) {
+        main.style.marginTop = header.offsetHeight + 'px';
+      }
+    }
+    updateMainMargin();
+    window.addEventListener('resize', updateMainMargin);
+
+    document.querySelectorAll('.nav-link[data-page]').forEach(link => {
+      link.addEventListener('click', () => navigateTo(link.dataset.page));
+    });
+    document.querySelectorAll('.mobile-nav-link[data-page]').forEach(link => {
+      link.addEventListener('click', () => navigateTo(link.dataset.page));
+    });
+    document.querySelectorAll('.footer-nav[data-page]').forEach(link => {
+      link.addEventListener('click', () => navigateTo(link.dataset.page));
+    });
+    document.getElementById('logo-area-a9b3').addEventListener('click', () => navigateTo('home'));
+
+    document.getElementById('quote-btn-hdr-q1w2').addEventListener('click', () => navigateTo('contact'));
+    document.getElementById('mobile-quote-btn-e9f0').addEventListener('click', () => navigateTo('contact'));
+    document.getElementById('hero-projects-btn-d4e5').addEventListener('click', () => navigateTo('projects'));
+    document.getElementById('hero-estimate-btn-f6g7').addEventListener('click', () => navigateTo('contact'));
+    document.getElementById('home-cta-btn-y4z5').addEventListener('click', () => navigateTo('contact'));
+    document.getElementById('email-cta-btn-g3h4').addEventListener('click', () => navigateTo('contact'));
+
+    document.querySelectorAll('.nav-to-services').forEach(el => el.addEventListener('click', () => navigateTo('services')));
+    document.querySelectorAll('.nav-to-projects').forEach(el => el.addEventListener('click', () => navigateTo('projects')));
+    document.querySelectorAll('.nav-to-contact').forEach(el => el.addEventListener('click', () => navigateTo('contact')));
+
+    document.getElementById('mobile-menu-btn-m3k4').addEventListener('click', () => {
+      document.getElementById('mobile-menu-overlay-o5p6').classList.add('open');
+    });
+    document.getElementById('mobile-menu-close-c7d8').addEventListener('click', () => {
+      document.getElementById('mobile-menu-overlay-o5p6').classList.remove('open');
+    });
+
+    /* ===== Stats Counter ===== */
+    function animateCounter(el) {
+      const target = parseInt(el.dataset.target);
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '+';
+      const duration = 2000;
+      const start = performance.now();
+      function update(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(eased * target);
+        el.textContent = prefix + current + (progress >= 1 ? suffix : '');
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    function observeStats() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !entry.target.dataset.animated) {
+            entry.target.dataset.animated = 'true';
+            animateCounter(entry.target);
+          }
+        });
+      }, { threshold: 0.5 });
+      document.querySelectorAll('.stat-number[data-target]').forEach(el => {
+        if (!el.dataset.animated) observer.observe(el);
+      });
+    }
+    observeStats();
+
+    /* ===== Testimonial Slider ===== */
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.testimonial-slide');
+    const dots = document.querySelectorAll('#testimonial-dots-s8t9 .dot');
+
+    function showSlide(idx) {
+      slides.forEach(s => s.classList.remove('active-slide'));
+      dots.forEach(d => { d.style.background = 'rgba(201,168,76,0.3)'; });
+      slides[idx].classList.add('active-slide');
+      dots[idx].style.background = '#C9A84C';
+      currentSlide = idx;
+    }
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => showSlide(parseInt(dot.dataset.slide)));
+    });
+
+    setInterval(() => { showSlide((currentSlide + 1) % slides.length); }, 5000);
+
+    /* ===== Project Filter ===== */
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('active'); });
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.project-card').forEach(card => {
+          if (filter === 'all' || card.dataset.category === filter) {
+            card.classList.remove('hidden-filter');
+          } else {
+            card.classList.add('hidden-filter');
+          }
+        });
+      });
+    });
+
+    /* ===== Project Modal ===== */
+    const modal = document.getElementById('project-modal-k7l8');
+    document.querySelectorAll('.project-detail-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pIdx = parseInt(btn.dataset.project);
+        const p = projectsData[pIdx];
+        currentModalProject = pIdx;
+
+        // Set modal carousel slide backgrounds with CSS gradients
+        const slideStyles = modalSlideStyles[pIdx];
+        const slideLabels = ['Overview', 'Details', 'Context'];
+        for (let i = 0; i < 3; i++) {
+          const slideBg = document.getElementById('modal-slide-' + i);
+          if (slideBg) {
+            slideBg.style.background = slideStyles[i];
+            slideBg.innerHTML = '<div class="modal-slide-title">' + p.name + '</div><div class="modal-slide-sub">' + slideLabels[i] + ' · ' + p.loc + '</div>';
+          }
+        }
+        // Reset to first slide
+        modalCarouselIdx = 0;
+        goToModalSlide(0);
+
+        document.getElementById('modal-cat-badge-q3r4').textContent = p.cat;
+        document.getElementById('modal-title-s5t6').textContent = p.name;
+        document.getElementById('modal-location-u7v8').textContent = p.loc + ' · ' + p.year;
+        const tbody = document.getElementById('modal-stats-w9x0');
+        tbody.innerHTML = [
+          ['Size', p.size], ['Project Value', p.value], ['Duration', p.duration],
+          ['Client Type', p.client], ['Delivery Method', p.delivery]
+        ].map(r => '<tr class="border-b border-ink/5"><td class="py-2.5 font-semibold text-ink pr-6">' + r[0] + '</td><td class="py-2.5 text-ink/60">' + r[1] + '</td></tr>').join('');
+        document.getElementById('modal-desc-y1z2').textContent = p.desc;
+        document.getElementById('modal-highlights-a3b4').innerHTML = '<h4 class="font-display text-sm font-bold text-ink mb-3">Key Highlights</h4><ul class="space-y-1.5">' + p.highlights.map(h => '<li class="text-ink/60 text-sm font-body flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold flex-shrink-0"></i>' + h + '</li>').join('') + '</ul>';
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+        lucide.createIcons();
+      });
+    });
+
+    document.getElementById('modal-close-o1p2').addEventListener('click', () => {
+      modal.classList.remove('show');
+      document.body.style.overflow = '';
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) { modal.classList.remove('show'); document.body.style.overflow = ''; }
+    });
+    document.getElementById('modal-contact-btn-c5d6').addEventListener('click', () => {
+      modal.classList.remove('show');
+      document.body.style.overflow = '';
+      navigateTo('contact');
+    });
+
+    /* ===== Contact Form ===== */
+    document.getElementById('contact-form-g7h8').addEventListener('submit', (e) => {
+      e.preventDefault();
+      let valid = true;
+      const nameEl = document.getElementById('form-name-i9j0');
+      const emailEl = document.getElementById('form-email-o5p6');
+      const errName = document.getElementById('err-name-k1l2');
+      const errEmail = document.getElementById('err-email-q7r8');
+
+      nameEl.classList.remove('error'); errName.classList.remove('show');
+      emailEl.classList.remove('error'); errEmail.classList.remove('show');
+
+      if (!nameEl.value.trim()) { nameEl.classList.add('error'); errName.classList.add('show'); valid = false; }
+      if (!emailEl.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value)) { emailEl.classList.add('error'); errEmail.classList.add('show'); valid = false; }
+
+      if (valid) {
+        document.getElementById('contact-form-g7h8').style.display = 'none';
+        document.getElementById('form-success-e1f2').classList.remove('hidden');
+        lucide.createIcons();
+      }
+    });
+
+    /* ===== Header Shadow ===== */
+    window.addEventListener('scroll', () => {
+      const header = document.getElementById('site-header-h1k2');
+      if (window.scrollY > 10) {
+        header.style.boxShadow = '0 4px 24px rgba(10,22,40,0.3)';
+      } else {
+        header.style.boxShadow = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
